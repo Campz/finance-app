@@ -10,6 +10,16 @@ type LinhaMes = {
   updated_at: string;
 };
 
+type LinhaAssinatura = {
+  id: string;
+  user_id: string;
+  mes_id: string;
+  nome: string;
+  valor_centavos: number;
+  ordem: number;
+  created_at: string;
+};
+
 type LinhaContaFixa = {
   id: string;
   user_id: string;
@@ -26,6 +36,21 @@ type LinhaContaFixa = {
 export type Database = {
   public: {
     Tables: {
+      assinatura: {
+        Row: LinhaAssinatura;
+        Insert: Pick<LinhaAssinatura, 'mes_id' | 'nome' | 'valor_centavos'> &
+          Partial<Pick<LinhaAssinatura, 'id' | 'user_id' | 'created_at'>>;
+        Update: Partial<Omit<LinhaAssinatura, 'ordem'>>;
+        Relationships: [
+          {
+            foreignKeyName: 'assinatura_user_id_mes_id_fkey';
+            columns: ['user_id', 'mes_id'];
+            isOneToOne: false;
+            referencedRelation: 'mes';
+            referencedColumns: ['user_id', 'id'];
+          },
+        ];
+      };
       conta_fixa: {
         Row: LinhaContaFixa;
         Insert: Pick<LinhaContaFixa, 'mes_id' | 'nome' | 'valor_total_centavos'> &

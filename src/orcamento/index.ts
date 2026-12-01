@@ -1,3 +1,5 @@
+import { totalAssinaturas, type DadosAssinatura } from './assinaturas';
+
 export type SalarioEPercentuais = {
   salarioCentavos: number;
   percentualDizimo: number;
@@ -10,6 +12,12 @@ export type NovoMes = SalarioEPercentuais & {
 };
 
 export type Mes = NovoMes & { id: string };
+
+export type { Assinatura, DadosAssinatura } from './assinaturas';
+export {
+  totalAssinaturas,
+  VALOR_MAXIMO_ASSINATURA_CENTAVOS,
+} from './assinaturas';
 
 export type ContaFixa = {
   id: string;
@@ -26,12 +34,18 @@ export type EntradaResumo = SalarioEPercentuais & {
     ContaFixa,
     'valorTotalCentavos' | 'percentualUsuario'
   >[];
+  assinaturas?: readonly Pick<DadosAssinatura, 'valorCentavos'>[];
+  parcelas?: readonly { valorParcelaCentavos: number }[];
 };
 
 export type Resumo = {
   dizimoCentavos: number;
   tetoCartaoCentavos: number;
   contasFixasCentavos: number;
+  gastoCartaoCentavos: number;
+  percentualTetoUtilizado: number | null;
+  investimentoCentavos: number;
+  tetoEstourado: boolean;
   disponivelCentavos: number;
 };
 
@@ -51,12 +65,21 @@ export function calcularResumo({
   percentualDizimo,
   percentualInvestimento,
   contasFixas = [],
+  assinaturas = [],
+  parcelas = [],
 }: EntradaResumo): Resumo {
   const dizimoCentavos = aplicarPercentual(salarioCentavos, percentualDizimo);
   const tetoCartaoCentavos = aplicarPercentual(
     salarioCentavos,
     percentualInvestimento,
   );
+  const gastoCartaoCentavos =
+    totalAssinaturas(assinaturas) +
+    parcelas.reduce(
+      (total, parcela) => total + parcela.valorParcelaCentavos,
+      0,
+    );
+  const investimentoCentavos = tetoCartaoCentavos - gastoCartaoCentavos;
 
   const contasFixasCentavos = contasFixas.reduce(
     (total, conta) =>
@@ -69,6 +92,13 @@ export function calcularResumo({
     dizimoCentavos,
     tetoCartaoCentavos,
     contasFixasCentavos,
+    gastoCartaoCentavos,
+    percentualTetoUtilizado:
+      tetoCartaoCentavos === 0
+        ? null
+        : (gastoCartaoCentavos / tetoCartaoCentavos) * 100,
+    investimentoCentavos,
+    tetoEstourado: investimentoCentavos < 0,
     disponivelCentavos:
       salarioCentavos -
       contasFixasCentavos -

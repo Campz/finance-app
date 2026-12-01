@@ -14,6 +14,10 @@ describe('calcularResumo', () => {
       dizimoCentavos: 17460,
       tetoCartaoCentavos: 122220,
       contasFixasCentavos: 0,
+      gastoCartaoCentavos: 0,
+      percentualTetoUtilizado: 0,
+      investimentoCentavos: 122220,
+      tetoEstourado: false,
       disponivelCentavos: 209520,
     });
   });
@@ -29,6 +33,10 @@ describe('calcularResumo', () => {
       dizimoCentavos: 0,
       tetoCartaoCentavos: 0,
       contasFixasCentavos: 0,
+      gastoCartaoCentavos: 0,
+      percentualTetoUtilizado: null,
+      investimentoCentavos: 0,
+      tetoEstourado: false,
       disponivelCentavos: 0,
     });
   });
@@ -44,6 +52,10 @@ describe('calcularResumo', () => {
       dizimoCentavos: 0,
       tetoCartaoCentavos: 0,
       contasFixasCentavos: 0,
+      gastoCartaoCentavos: 0,
+      percentualTetoUtilizado: null,
+      investimentoCentavos: 0,
+      tetoEstourado: false,
       disponivelCentavos: 349200,
     });
   });
@@ -59,6 +71,10 @@ describe('calcularResumo', () => {
       dizimoCentavos: 349200,
       tetoCartaoCentavos: 0,
       contasFixasCentavos: 0,
+      gastoCartaoCentavos: 0,
+      percentualTetoUtilizado: null,
+      investimentoCentavos: 0,
+      tetoEstourado: false,
       disponivelCentavos: 0,
     });
   });
@@ -74,6 +90,10 @@ describe('calcularResumo', () => {
       dizimoCentavos: 0,
       tetoCartaoCentavos: 349200,
       contasFixasCentavos: 0,
+      gastoCartaoCentavos: 0,
+      percentualTetoUtilizado: 0,
+      investimentoCentavos: 349200,
+      tetoEstourado: false,
       disponivelCentavos: 0,
     });
   });
@@ -89,6 +109,10 @@ describe('calcularResumo', () => {
       dizimoCentavos: 349200,
       tetoCartaoCentavos: 349200,
       contasFixasCentavos: 0,
+      gastoCartaoCentavos: 0,
+      percentualTetoUtilizado: 0,
+      investimentoCentavos: 349200,
+      tetoEstourado: false,
       disponivelCentavos: -349200,
     });
   });
@@ -104,6 +128,10 @@ describe('calcularResumo', () => {
       dizimoCentavos: 19206,
       tetoCartaoCentavos: 123093,
       contasFixasCentavos: 0,
+      gastoCartaoCentavos: 0,
+      percentualTetoUtilizado: 0,
+      investimentoCentavos: 123093,
+      tetoEstourado: false,
       disponivelCentavos: 206901,
     });
   });
@@ -119,6 +147,10 @@ describe('calcularResumo', () => {
       dizimoCentavos: 63,
       tetoCartaoCentavos: 0,
       contasFixasCentavos: 0,
+      gastoCartaoCentavos: 0,
+      percentualTetoUtilizado: null,
+      investimentoCentavos: 0,
+      tetoEstourado: false,
       disponivelCentavos: 62,
     });
   });
@@ -134,6 +166,10 @@ describe('calcularResumo', () => {
       dizimoCentavos: 31,
       tetoCartaoCentavos: 0,
       contasFixasCentavos: 0,
+      gastoCartaoCentavos: 0,
+      percentualTetoUtilizado: null,
+      investimentoCentavos: 0,
+      tetoEstourado: false,
       disponivelCentavos: 94,
     });
   });
@@ -149,6 +185,10 @@ describe('calcularResumo', () => {
       dizimoCentavos: 138,
       tetoCartaoCentavos: 882,
       contasFixasCentavos: 0,
+      gastoCartaoCentavos: 0,
+      percentualTetoUtilizado: 0,
+      investimentoCentavos: 882,
+      tetoEstourado: false,
       disponivelCentavos: 1481,
     });
   });
@@ -164,6 +204,10 @@ describe('calcularResumo', () => {
       dizimoCentavos: 209520,
       tetoCartaoCentavos: 209520,
       contasFixasCentavos: 0,
+      gastoCartaoCentavos: 0,
+      percentualTetoUtilizado: 0,
+      investimentoCentavos: 209520,
+      tetoEstourado: false,
       disponivelCentavos: -69840,
     });
   });
@@ -191,6 +235,10 @@ describe('calcularResumo', () => {
       dizimoCentavos: 107374182,
       tetoCartaoCentavos: 751619276,
       contasFixasCentavos: 0,
+      gastoCartaoCentavos: 0,
+      percentualTetoUtilizado: 0,
+      investimentoCentavos: 751619276,
+      tetoEstourado: false,
       disponivelCentavos: 1288490189,
     });
   });

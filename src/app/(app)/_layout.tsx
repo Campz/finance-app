@@ -3,6 +3,7 @@ import { Stack } from 'expo-router';
 export default function Layout() {
   return (
     <Stack screenOptions={{ headerShown: false }}>
+      <Stack.Screen name="assinatura" options={{ presentation: 'modal' }} />
       <Stack.Screen
         name="conta-fixa/[mesId]"
         options={{ presentation: 'modal' }}

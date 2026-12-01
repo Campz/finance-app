@@ -125,6 +125,10 @@ describe('calcularResumo com Contas Fixas', () => {
       dizimoCentavos: 25000,
       tetoCartaoCentavos: 175000,
       contasFixasCentavos: 4290,
+      gastoCartaoCentavos: 0,
+      percentualTetoUtilizado: 0,
+      investimentoCentavos: 175000,
+      tetoEstourado: false,
       disponivelCentavos: 295710,
     });
   });
