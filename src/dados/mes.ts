@@ -15,18 +15,49 @@ function paraMes(linha: LinhaMes): Mes {
   };
 }
 
-export async function buscarMesAtual(userId: string): Promise<Mes | null> {
-  const { data, error } = await obterSupabase()
-    .from('mes')
-    .select()
-    .eq('user_id', userId)
+function consultarMeses(userId: string) {
+  return obterSupabase().from('mes').select().eq('user_id', userId);
+}
+
+function consultarMesesEmOrdem(userId: string) {
+  return consultarMeses(userId)
     .order('ano', { ascending: false })
-    .order('mes', { ascending: false })
+    .order('mes', { ascending: false });
+}
+
+export async function buscarMesAtual(userId: string): Promise<Mes | null> {
+  const { data, error } = await consultarMesesEmOrdem(userId)
     .limit(1)
     .maybeSingle();
 
   if (error) throw error;
   return data ? paraMes(data) : null;
+}
+
+export async function buscarMes(
+  userId: string,
+  id: string,
+): Promise<Mes | null> {
+  const { data, error } = await consultarMeses(userId)
+    .eq('id', id)
+    .maybeSingle();
+  if (error) throw error;
+  return data ? paraMes(data) : null;
+}
+
+const MESES_POR_PAGINA = 1000;
+
+export async function listarMeses(userId: string): Promise<Mes[]> {
+  const meses: Mes[] = [];
+  for (let inicio = 0; ; inicio += MESES_POR_PAGINA) {
+    const { data, error } = await consultarMesesEmOrdem(userId).range(
+      inicio,
+      inicio + MESES_POR_PAGINA - 1,
+    );
+    if (error) throw error;
+    meses.push(...data.map(paraMes));
+    if (data.length < MESES_POR_PAGINA) return meses;
+  }
 }
 
 export async function criarMes(userId: string, novo: NovoMes): Promise<Mes> {
