@@ -87,9 +87,11 @@ function agruparPorMes<Linha extends { mes_id: string }, Item>(
 
 export async function listarMeses(
   userId: string,
-): Promise<(Mes & Pick<EntradaResumo, 'contasFixas' | 'assinaturas'>)[]> {
+): Promise<
+  (Mes & Pick<EntradaResumo, 'contasFixas' | 'assinaturas' | 'parcelas'>)[]
+> {
   const supabase = obterSupabase();
-  const [meses, contas, assinaturas] = await Promise.all([
+  const [meses, contas, assinaturas, parcelas] = await Promise.all([
     listarPaginas((inicio, fim) =>
       consultarMesesEmOrdem(userId).range(inicio, fim),
     ),
@@ -109,6 +111,14 @@ export async function listarMeses(
         .order('id')
         .range(inicio, fim),
     ),
+    listarPaginas((inicio, fim) =>
+      supabase
+        .from('compra_parcelada')
+        .select('mes_id, valor_parcela_centavos')
+        .eq('user_id', userId)
+        .order('id')
+        .range(inicio, fim),
+    ),
   ]);
   const contasPorMes = agruparPorMes(contas, (linha) => ({
     valorTotalCentavos: linha.valor_total_centavos,
@@ -117,10 +127,14 @@ export async function listarMeses(
   const assinaturasPorMes = agruparPorMes(assinaturas, (linha) => ({
     valorCentavos: linha.valor_centavos,
   }));
+  const parcelasPorMes = agruparPorMes(parcelas, (linha) => ({
+    valorParcelaCentavos: linha.valor_parcela_centavos,
+  }));
   return meses.map((linha) => ({
     ...paraMes(linha),
     contasFixas: contasPorMes.get(linha.id) ?? [],
     assinaturas: assinaturasPorMes.get(linha.id) ?? [],
+    parcelas: parcelasPorMes.get(linha.id) ?? [],
   }));
 }
 
