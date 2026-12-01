@@ -1,8 +1,11 @@
+import { useState } from 'react';
+
 import { Aviso } from '@/components/Aviso';
 import { Botao } from '@/components/Botao';
 import { Estado } from '@/components/Estado';
 import { calcularResumo, type Mes } from '@/orcamento';
 
+import { AbrirMes } from './AbrirMes';
 import { ContasFixas } from './ContasFixas';
 import { DestaquesAcerto } from './DestaquesAcerto';
 import { ListaAssinaturas } from './ListaAssinaturas';
@@ -16,9 +19,11 @@ type Props = {
   userId: string;
   mes: Mes;
   aoSalvar: (mes: Mes) => void;
+  aoMudarMesAtual?: (mes: Mes | null) => void;
 };
 
-export function DetalhesMes({ userId, mes, aoSalvar }: Props) {
+export function DetalhesMes({ userId, mes, aoSalvar, aoMudarMesAtual }: Props) {
+  const [editandoResumo, definirEditandoResumo] = useState(false);
   const mesId = mes.id;
   const { itens, erro, tentarNovamente } = useItensCartaoMes(userId, mesId);
   const listaContas = useContasFixas(userId, mesId);
@@ -93,6 +98,7 @@ export function DetalhesMes({ userId, mes, aoSalvar }: Props) {
           assinaturas={itens.assinaturas}
           parcelas={itens.parcelas}
           destaquesAcerto={destaques}
+          aoMudarEdicao={definirEditandoResumo}
         />
       )}
       {(!contasFixas || !itens) && destaques}
@@ -110,6 +116,19 @@ export function DetalhesMes({ userId, mes, aoSalvar }: Props) {
           <ListaAssinaturas mesId={mesId} assinaturas={itens.assinaturas} />
           <ListaComprasParceladas mesId={mesId} parcelas={itens.parcelas} />
         </>
+      )}
+      {aoMudarMesAtual && contasFixas && itens && (
+        <AbrirMes
+          userId={userId}
+          atual={{ ...mes, contasFixas, ...itens }}
+          bloqueado={
+            editandoResumo ||
+            erro ||
+            listaContas.carregando ||
+            listaContas.erroCarga
+          }
+          aoMudarMesAtual={aoMudarMesAtual}
+        />
       )}
     </>
   );

@@ -1,5 +1,5 @@
 import { useIsFocused } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { Botao } from '@/components/Botao';
 import { Estado } from '@/components/Estado';
@@ -23,18 +23,22 @@ export function MesAtual({
   const [carga, definirCarga] = useState<Carga>({ tipo: 'carregando' });
   const [tentativa, definirTentativa] = useState(0);
   const [criando, definirCriando] = useState(false);
+  const versaoCarga = useRef(0);
 
   const focada = useIsFocused();
 
   useEffect(() => {
     if (!focada) return;
     let ativa = true;
+    const versao = versaoCarga.current;
     void buscarMesAtual(userId).then(
       (mes) => {
-        if (ativa) definirCarga(mes ? { tipo: 'mes', mes } : { tipo: 'vazio' });
+        if (ativa && versao === versaoCarga.current) {
+          definirCarga(mes ? { tipo: 'mes', mes } : { tipo: 'vazio' });
+        }
       },
       (erro) => {
-        if (!ativa) return;
+        if (!ativa || versao !== versaoCarga.current) return;
         console.error('Falha ao buscar o Mês Atual', erro);
         definirCarga((atual) =>
           atual.tipo === 'mes' ? atual : { tipo: 'erro' },
@@ -46,12 +50,30 @@ export function MesAtual({
     };
   }, [focada, userId, tentativa]);
 
-  function mostrarMes(mes: Mes) {
-    definirCarga({ tipo: 'mes', mes });
+  function mostrarMes(mes: Mes | null) {
+    versaoCarga.current += 1;
+    definirCriando(false);
+    definirCarga(mes ? { tipo: 'mes', mes } : { tipo: 'vazio' });
+  }
+
+  function atualizarMesExibido(mes: Mes) {
+    definirCarga((atual) =>
+      atual.tipo === 'mes' && atual.mes.id === mes.id
+        ? { tipo: 'mes', mes }
+        : atual,
+    );
   }
 
   if (carga.tipo === 'mes') {
-    return <TelaMes userId={userId} mes={carga.mes} aoSalvar={mostrarMes} />;
+    return (
+      <TelaMes
+        key={carga.mes.id}
+        userId={userId}
+        mes={carga.mes}
+        aoSalvar={atualizarMesExibido}
+        aoMudarMesAtual={mostrarMes}
+      />
+    );
   }
 
   if (carga.tipo === 'vazio' && (criando || iniciarCriacao)) {

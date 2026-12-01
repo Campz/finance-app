@@ -45,6 +45,10 @@ npx supabase link --project-ref <ref>
 npm run db:push
 ```
 
+O mesmo `npm run db:push` aplica a migration da função `abrir_mes`; a abertura usa essa função para gravar o Mês seguinte e os itens em uma transação. O Acerto começa pendente e só ganha uma linha ao marcar o recebimento.
+
+Para validar a migration localmente, rode `npm test -- src/dados/abrirMes.test.ts`. O teste aplica as migrations a um Postgres em memória (PGlite), compara as cópias do RPC com o resultado de `abrirMes` e verifica a reversão em caso de falha. Ao mudar as regras de abertura, ajuste o domínio e a função SQL em conjunto.
+
 Uma Pessoa vinculada a Contas Divididas em qualquer Mês só pode ser removida depois que os vínculos forem retirados. Isso preserva o orçamento desses Meses. Ao remover a Pessoa, os registros de recebimento dos Acertos dela são excluídos.
 
 ## 5. Gerar e instalar o development build no Android

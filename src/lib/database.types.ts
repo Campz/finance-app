@@ -153,7 +153,12 @@ export type Database = {
       };
     };
     Views: { [_ in never]: never };
-    Functions: { [_ in never]: never };
+    Functions: {
+      abrir_mes: {
+        Args: { mes_atual_id: string };
+        Returns: LinhaMes[];
+      };
+    };
     Enums: { [_ in never]: never };
     CompositeTypes: { [_ in never]: never };
   };

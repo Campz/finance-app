@@ -10,9 +10,16 @@ type Props = {
   mes: Mes;
   aoSalvar: (mes: Mes) => void;
   anterior?: boolean;
+  aoMudarMesAtual?: (mes: Mes | null) => void;
 };
 
-export function TelaMes({ userId, mes, aoSalvar, anterior }: Props) {
+export function TelaMes({
+  userId,
+  mes,
+  aoSalvar,
+  anterior,
+  aoMudarMesAtual,
+}: Props) {
   return (
     <Tela
       titulo={formatarMes(mes.ano, mes.mes)}
@@ -21,7 +28,13 @@ export function TelaMes({ userId, mes, aoSalvar, anterior }: Props) {
       {anterior && (
         <Aviso tom="atencao" titulo="Alterações aqui não mudam outros Meses." />
       )}
-      <DetalhesMes key={mes.id} userId={userId} mes={mes} aoSalvar={aoSalvar} />
+      <DetalhesMes
+        key={mes.id}
+        userId={userId}
+        mes={mes}
+        aoSalvar={aoSalvar}
+        aoMudarMesAtual={aoMudarMesAtual}
+      />
     </Tela>
   );
 }
