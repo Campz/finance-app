@@ -40,11 +40,19 @@ export type ContaFixa = {
   ordem: number;
 };
 
+export type Pessoa = { id: string; nome: string };
+
+export type SituacaoAcerto = { pessoaId: string; recebido: boolean };
+
+export type Acerto = SituacaoAcerto & { valorCentavos: number };
+
 export type EntradaResumo = SalarioEPercentuais & {
-  contasFixas?: readonly Pick<
+  contasFixas?: readonly (Pick<
     ContaFixa,
     'valorTotalCentavos' | 'percentualUsuario'
-  >[];
+  > &
+    Partial<Pick<ContaFixa, 'pessoaId'>>)[];
+  acertos?: readonly SituacaoAcerto[];
   assinaturas?: readonly Pick<DadosAssinatura, 'valorCentavos'>[];
   parcelas?: readonly { valorParcelaCentavos: number }[];
 };
@@ -58,12 +66,15 @@ export type Resumo = {
   investimentoCentavos: number;
   tetoEstourado: boolean;
   disponivelCentavos: number;
+  /** Presente quando há Contas Divididas. */
+  acertos?: Acerto[];
 };
 
 export const PERCENTUAL_DIZIMO_PADRAO = 5;
 export const PERCENTUAL_INVESTIMENTO_PADRAO = 35;
 export const SALARIO_MAXIMO_CENTAVOS = 2_147_483_647;
 export const CONTA_FIXA_MAXIMA_CENTAVOS = 2_147_483_647;
+export const PERCENTUAL_CONTA_DIVIDIDA_PADRAO = 50;
 
 /** A escala de duas casas do percentual permite multiplicar só inteiros. */
 function aplicarPercentual(centavos: number, percentual: number): number {
@@ -71,11 +82,26 @@ function aplicarPercentual(centavos: number, percentual: number): number {
   return Math.round((centavos * centesimos) / 10_000);
 }
 
+export function calcularPartesContaFixa({
+  valorTotalCentavos,
+  percentualUsuario,
+}: Pick<ContaFixa, 'valorTotalCentavos' | 'percentualUsuario'>) {
+  const parteUsuarioCentavos = aplicarPercentual(
+    valorTotalCentavos,
+    percentualUsuario,
+  );
+  return {
+    parteUsuarioCentavos,
+    partePessoaCentavos: valorTotalCentavos - parteUsuarioCentavos,
+  };
+}
+
 export function calcularResumo({
   salarioCentavos,
   percentualDizimo,
   percentualInvestimento,
   contasFixas = [],
+  acertos = [],
   assinaturas = [],
   parcelas = [],
 }: EntradaResumo): Resumo {
@@ -88,11 +114,30 @@ export function calcularResumo({
     totalAssinaturas(assinaturas) + totalParcelasCentavos(parcelas);
   const investimentoCentavos = tetoCartaoCentavos - gastoCartaoCentavos;
 
-  const contasFixasCentavos = contasFixas.reduce(
-    (total, conta) =>
-      total +
-      aplicarPercentual(conta.valorTotalCentavos, conta.percentualUsuario),
-    0,
+  const recebidosPorPessoa = new Map(
+    acertos.map(({ pessoaId, recebido }) => [pessoaId, recebido]),
+  );
+  const totalPorPessoa = new Map<string, number>();
+  let contasFixasCentavos = 0;
+  for (const conta of contasFixas) {
+    const { parteUsuarioCentavos, partePessoaCentavos } =
+      calcularPartesContaFixa(conta);
+    contasFixasCentavos += parteUsuarioCentavos;
+    if (conta.pessoaId) {
+      totalPorPessoa.set(
+        conta.pessoaId,
+        (totalPorPessoa.get(conta.pessoaId) ?? 0) + partePessoaCentavos,
+      );
+    }
+  }
+
+  const acertosCalculados = Array.from(
+    totalPorPessoa,
+    ([pessoaId, valorCentavos]) => ({
+      pessoaId,
+      valorCentavos,
+      recebido: recebidosPorPessoa.get(pessoaId) ?? false,
+    }),
   );
 
   return {
@@ -111,5 +156,6 @@ export function calcularResumo({
       contasFixasCentavos -
       tetoCartaoCentavos -
       dizimoCentavos,
+    ...(acertosCalculados.length > 0 && { acertos: acertosCalculados }),
   };
 }

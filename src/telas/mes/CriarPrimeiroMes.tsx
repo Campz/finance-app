@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from 'react';
+import { useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Aviso } from '@/components/Aviso';
@@ -21,10 +21,9 @@ import { LinhasResumo } from './LinhasResumo';
 type Props = {
   userId: string;
   aoCriar: (mes: Mes) => void;
-  sair: ReactNode;
 };
 
-export function CriarPrimeiroMes({ userId, aoCriar, sair }: Props) {
+export function CriarPrimeiroMes({ userId, aoCriar }: Props) {
   const [indiceMes, definirIndiceMes] = useState(() => {
     const hoje = new Date();
     return hoje.getFullYear() * 12 + hoje.getMonth();
@@ -63,16 +62,13 @@ export function CriarPrimeiroMes({ userId, aoCriar, sair }: Props) {
       sobretitulo="Bem-vindo"
       titulo="Criar primeiro Mês"
       rodape={
-        <>
-          <Botao
-            titulo="Criar Mês"
-            expandido
-            carregando={criando}
-            desabilitado={!podeCriar}
-            aoPressionar={criar}
-          />
-          {sair}
-        </>
+        <Botao
+          titulo="Criar Mês"
+          expandido
+          carregando={criando}
+          desabilitado={!podeCriar}
+          aoPressionar={criar}
+        />
       }
     >
       <Cartao titulo="Mês">

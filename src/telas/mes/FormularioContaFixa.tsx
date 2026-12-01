@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Aviso } from '@/components/Aviso';
 import { Botao } from '@/components/Botao';
 import { CampoDinheiro } from '@/components/CampoDinheiro';
+import { CampoPercentual } from '@/components/CampoPercentual';
 import { Cartao } from '@/components/Cartao';
 import { Estado } from '@/components/Estado';
 import { MolduraCampo } from '@/components/MolduraCampo';
@@ -14,7 +15,15 @@ import {
   criarContaFixa,
   removerContaFixa,
 } from '@/dados/contaFixa';
-import { CONTA_FIXA_MAXIMA_CENTAVOS, type ContaFixa } from '@/orcamento';
+import { listarPessoas } from '@/dados/pessoas';
+import {
+  CONTA_FIXA_MAXIMA_CENTAVOS,
+  PERCENTUAL_CONTA_DIVIDIDA_PADRAO,
+  type ContaFixa,
+  type Pessoa,
+} from '@/orcamento';
+
+import { SeletorPessoa } from './SeletorPessoa';
 
 function fecharFormulario() {
   if (router.canGoBack()) router.back();
@@ -30,11 +39,19 @@ function CamposContaFixa({
   userId,
   mesId,
   conta,
-}: Props & { conta?: ContaFixa }) {
+  pessoas,
+}: Props & { conta?: ContaFixa; pessoas: Pessoa[] }) {
   const [nome, definirNome] = useState(conta?.nome ?? '');
   const [valorTotalCentavos, definirValor] = useState(
     conta?.valorTotalCentavos ?? 0,
   );
+  const [pessoaId, definirPessoaId] = useState(conta?.pessoaId ?? null);
+  const [percentualUsuario, definirPercentual] = useState(
+    conta?.pessoaId
+      ? conta.percentualUsuario
+      : PERCENTUAL_CONTA_DIVIDIDA_PADRAO,
+  );
+  const [percentualValido, definirPercentualValido] = useState(true);
   const [confirmando, definirConfirmando] = useState(false);
   const [ocupado, definirOcupado] = useState(false);
   const [concluido, definirConcluido] = useState(false);
@@ -42,6 +59,16 @@ function CamposContaFixa({
   const emCurso = useRef(false);
   const nomeValido = nome.trim().length > 0;
   const valorValido = valorTotalCentavos <= CONTA_FIXA_MAXIMA_CENTAVOS;
+  const podeSalvar =
+    nomeValido && valorValido && (!pessoaId || percentualValido);
+
+  function selecionarPessoa(id: string | null) {
+    definirPessoaId(id);
+    if (!id) {
+      definirPercentual(PERCENTUAL_CONTA_DIVIDIDA_PADRAO);
+      definirPercentualValido(true);
+    }
+  }
 
   usePreventRemove(ocupado, () => {});
   useEffect(() => {
@@ -66,8 +93,13 @@ function CamposContaFixa({
   }
 
   function salvar() {
-    if (!nomeValido || !valorValido) return;
-    const valores = { nome: nome.trim(), valorTotalCentavos };
+    if (!podeSalvar) return;
+    const valores = {
+      nome: nome.trim(),
+      valorTotalCentavos,
+      pessoaId,
+      percentualUsuario: pessoaId ? percentualUsuario : 100,
+    };
 
     void executar(
       () =>
@@ -113,7 +145,7 @@ function CamposContaFixa({
               titulo="Salvar"
               expandido
               carregando={ocupado}
-              desabilitado={!nomeValido || !valorValido}
+              desabilitado={!podeSalvar}
               aoPressionar={salvar}
             />
             <Botao
@@ -135,12 +167,27 @@ function CamposContaFixa({
           editable={!ocupado && !confirmando}
         />
         <CampoDinheiro
-          rotulo="Valor"
+          rotulo={pessoaId ? 'Valor total' : 'Valor'}
           centavos={valorTotalCentavos}
           aoMudar={definirValor}
           editable={!ocupado && !confirmando}
           erro={valorValido ? undefined : 'O valor excede o limite permitido.'}
         />
+        <SeletorPessoa
+          pessoas={pessoas}
+          pessoaId={pessoaId}
+          desabilitado={ocupado || confirmando}
+          aoSelecionar={selecionarPessoa}
+        />
+        {pessoaId && (
+          <CampoPercentual
+            rotulo="Seu percentual"
+            valor={percentualUsuario}
+            aoMudar={definirPercentual}
+            aoValidar={definirPercentualValido}
+            editable={!ocupado && !confirmando}
+          />
+        )}
       </Cartao>
       {erro && (
         <Aviso
@@ -169,21 +216,25 @@ export function FormularioContaFixa({
   mesId,
   contaId,
 }: Props & { contaId?: string }) {
-  const [conta, definirConta] = useState<ContaFixa>();
+  const [dados, definirDados] = useState<{
+    conta?: ContaFixa;
+    pessoas: Pessoa[];
+  }>();
   const [erroCarga, definirErroCarga] = useState(false);
   const [tentativa, definirTentativa] = useState(0);
 
   useEffect(() => {
-    if (!contaId) return;
-
     let ativa = true;
-    void buscarContaFixa(userId, mesId, contaId).then(
-      (conta) => {
-        if (ativa) definirConta(conta);
+    void Promise.all([
+      contaId ? buscarContaFixa(userId, mesId, contaId) : undefined,
+      listarPessoas(userId),
+    ]).then(
+      ([conta, pessoas]) => {
+        if (ativa) definirDados({ conta, pessoas });
       },
       (erro) => {
         if (!ativa) return;
-        console.error('Falha ao buscar Conta Fixa', erro);
+        console.error('Falha ao carregar formulário de Conta Fixa', erro);
         definirErroCarga(true);
       },
     );
@@ -193,7 +244,7 @@ export function FormularioContaFixa({
     };
   }, [userId, mesId, contaId, tentativa]);
 
-  if (contaId && !conta) {
+  if (!dados) {
     return (
       <Tela
         centralizada
@@ -226,5 +277,5 @@ export function FormularioContaFixa({
     );
   }
 
-  return <CamposContaFixa userId={userId} mesId={mesId} conta={conta} />;
+  return <CamposContaFixa userId={userId} mesId={mesId} {...dados} />;
 }

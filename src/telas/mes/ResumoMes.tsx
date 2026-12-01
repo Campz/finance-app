@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Aviso } from '@/components/Aviso';
@@ -24,6 +24,7 @@ type Props = {
   aoSalvar: (mes: Mes) => void;
   assinaturas?: EntradaResumo['assinaturas'];
   parcelas?: EntradaResumo['parcelas'];
+  destaquesAcerto?: ReactNode;
 };
 
 const CAMPOS = [
@@ -40,6 +41,7 @@ function EdicaoResumo({
   aoConcluir,
   assinaturas,
   parcelas,
+  destaquesAcerto,
 }: Props & { aoConcluir: () => void }) {
   const rascunho = useRascunhoOrcamento({
     salarioCentavos: mes.salarioCentavos,
@@ -113,6 +115,7 @@ function EdicaoResumo({
   return (
     <CartaoResumo
       resumo={resumo}
+      destaques={destaquesAcerto}
       acao={
         <Botao
           variante="texto"
@@ -181,6 +184,7 @@ export function ResumoMes(props: Props) {
   return (
     <CartaoResumo
       resumo={resumo}
+      destaques={props.destaquesAcerto}
       acao={
         <Botao
           variante="texto"

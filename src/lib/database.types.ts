@@ -45,9 +45,47 @@ type LinhaContaFixa = {
   created_at: string;
 };
 
+type LinhaPessoa = {
+  id: string;
+  user_id: string;
+  nome: string;
+  created_at: string;
+};
+
+type LinhaAcerto = {
+  id: string;
+  user_id: string;
+  mes_id: string;
+  pessoa_id: string;
+  recebido: boolean;
+  created_at: string;
+};
+
 export type Database = {
   public: {
     Tables: {
+      acerto: {
+        Row: LinhaAcerto;
+        Insert: Pick<LinhaAcerto, 'mes_id' | 'pessoa_id'> &
+          Partial<Omit<LinhaAcerto, 'mes_id' | 'pessoa_id'>>;
+        Update: Partial<LinhaAcerto>;
+        Relationships: [
+          {
+            foreignKeyName: 'acerto_mes_id_user_id_fkey';
+            columns: ['mes_id', 'user_id'];
+            isOneToOne: false;
+            referencedRelation: 'mes';
+            referencedColumns: ['id', 'user_id'];
+          },
+          {
+            foreignKeyName: 'acerto_pessoa_id_user_id_fkey';
+            columns: ['pessoa_id', 'user_id'];
+            isOneToOne: false;
+            referencedRelation: 'pessoa';
+            referencedColumns: ['id', 'user_id'];
+          },
+        ];
+      };
       assinatura: {
         Row: LinhaAssinatura;
         Insert: Pick<LinhaAssinatura, 'mes_id' | 'nome' | 'valor_centavos'> &
@@ -91,6 +129,13 @@ export type Database = {
             referencedRelation: 'mes';
             referencedColumns: ['id', 'user_id'];
           },
+          {
+            foreignKeyName: 'conta_fixa_pessoa_id_user_id_fkey';
+            columns: ['pessoa_id', 'user_id'];
+            isOneToOne: false;
+            referencedRelation: 'pessoa';
+            referencedColumns: ['id', 'user_id'];
+          },
         ];
       };
       mes: {
@@ -98,6 +143,12 @@ export type Database = {
         Insert: Pick<LinhaMes, 'ano' | 'mes' | 'salario_centavos'> &
           Partial<Omit<LinhaMes, 'ano' | 'mes' | 'salario_centavos'>>;
         Update: Partial<LinhaMes>;
+        Relationships: [];
+      };
+      pessoa: {
+        Row: LinhaPessoa;
+        Insert: Pick<LinhaPessoa, 'nome'> & Partial<Omit<LinhaPessoa, 'nome'>>;
+        Update: Partial<LinhaPessoa>;
         Relationships: [];
       };
     };

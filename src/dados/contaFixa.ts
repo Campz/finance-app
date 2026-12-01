@@ -3,7 +3,8 @@ import { obterSupabase } from '@/lib/supabase';
 import type { ContaFixa } from '@/orcamento';
 
 type LinhaContaFixa = Database['public']['Tables']['conta_fixa']['Row'];
-type DadosContaFixa = Pick<ContaFixa, 'nome' | 'valorTotalCentavos'>;
+type DadosContaFixa = Pick<ContaFixa, 'nome' | 'valorTotalCentavos'> &
+  Partial<Pick<ContaFixa, 'pessoaId' | 'percentualUsuario'>>;
 
 function paraContaFixa(linha: LinhaContaFixa): ContaFixa {
   return {
@@ -57,6 +58,8 @@ export async function criarContaFixa(
     mes_id: mesId,
     nome: valores.nome,
     valor_total_centavos: valores.valorTotalCentavos,
+    pessoa_id: valores.pessoaId,
+    percentual_usuario: valores.percentualUsuario,
   });
 
   if (error) throw error;
@@ -73,6 +76,8 @@ export async function atualizarContaFixa(
     .update({
       nome: valores.nome,
       valor_total_centavos: valores.valorTotalCentavos,
+      pessoa_id: valores.pessoaId,
+      percentual_usuario: valores.percentualUsuario,
       paga: valores.paga,
     })
     .eq('user_id', userId)
