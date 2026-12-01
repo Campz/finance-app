@@ -16,6 +16,7 @@ type Props = Omit<
   valor: number;
   /** Chamado a cada digitação válida (0–100, até 2 casas). */
   aoMudar: (valor: number) => void;
+  aoValidar?: (valido: boolean) => void;
 };
 
 const MENSAGEM_INVALIDO = 'Informe um percentual entre 0 e 100.';
@@ -28,6 +29,7 @@ const MENSAGEM_INVALIDO = 'Informe um percentual entre 0 e 100.';
 export function CampoPercentual({
   valor,
   aoMudar,
+  aoValidar,
   erro,
   onBlur,
   ...props
@@ -60,6 +62,7 @@ export function CampoPercentual({
         const limpo = sanitizarEntradaPercentual(novo);
         definirTexto(limpo);
         const lido = textoParaPercentual(limpo);
+        aoValidar?.(lido !== null);
         if (lido !== null) {
           definirValorEmitido(lido);
           aoMudar(lido);

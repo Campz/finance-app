@@ -13,6 +13,8 @@ type Props = {
   detalhe?: string;
   /** Destaca a linha (ex.: Disponível): valor maior e em negrito. */
   enfase?: boolean;
+  /** Coloca o valor sob o rótulo, alinhado à direita. */
+  empilhada?: boolean;
   /** Cor do valor quando não negativo. */
   tom?: TomTexto;
   /** Torna a linha tocável (abrir edição do item). */
@@ -27,6 +29,7 @@ export function LinhaValor({
   centavos,
   detalhe,
   enfase,
+  empilhada,
   tom,
   aoPressionar,
   dicaAcessibilidade,
@@ -40,7 +43,7 @@ export function LinhaValor({
 
   const conteudo = (
     <>
-      <View style={estilos.textos}>
+      <View style={!empilhada && estilos.textos}>
         <Texto variante={enfase ? 'corpoForte' : 'corpo'}>{rotulo}</Texto>
         {detalhe && (
           <Texto variante="legenda" tom="secundario">
@@ -60,7 +63,7 @@ export function LinhaValor({
   if (!aoPressionar) {
     return (
       <View
-        style={estilos.linha}
+        style={[estilos.linha, empilhada && estilos.empilhada]}
         accessible
         accessibilityLabel={rotuloAcessivel}
       >
@@ -78,6 +81,7 @@ export function LinhaValor({
       android_ripple={{ color: cores.superficieAlternativa }}
       style={({ pressed }) => [
         estilos.linha,
+        empilhada && estilos.empilhada,
         pressed && { backgroundColor: cores.superficieAlternativa },
       ]}
     >
@@ -94,5 +98,6 @@ const estilos = StyleSheet.create({
     gap: espaco.sm,
   },
   textos: { flex: 1 },
+  empilhada: { flexDirection: 'column', alignItems: 'stretch', gap: 0 },
   valor: { textAlign: 'right' },
 });
