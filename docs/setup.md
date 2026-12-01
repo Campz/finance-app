@@ -47,6 +47,9 @@ npx supabase link --project-ref <ref>
 npm run db:push
 ```
 
+A tabela `conta_fixa` guarda `pessoa_id` como UUID opcional. A issue #8
+vai criar a tabela de Pessoas e acrescentar a chave estrangeira.
+
 ## 5. Gerar e instalar o development build no Android
 
 1. Crie uma conta em [expo.dev](https://expo.dev/) e instale a CLI com `npm install --global eas-cli`. Rode `eas login` para entrar na conta.

@@ -71,7 +71,7 @@ Código puro em `src/lib/dinheiro.ts` (com testes). Nunca formate dinheiro à m�
 
 - `formatarBRL(centavos)` → `R$ 1.234,56` (espaço não separável entre `R$` e o número, para nunca quebrar). Recebe sempre inteiro de centavos; outro valor lança erro.
 - Componente `ValorBRL` / `LinhaValor`: valor **alinhado à direita**, peso 600, algarismos tabulares.
-- **Negativo**: `-R$ 112,30` na cor `perigo`, automaticamente. Só o Investimento fica negativo na v1, e sempre acompanhado do alerta de teto estourado (seção 6). O leitor de tela lê "menos R$ 112,30".
+- **Negativo**: `-R$ 112,30` na cor `perigo`, automaticamente. Disponível e Investimento podem ficar negativos. Investimento negativo vem acompanhado do alerta de teto estourado (seção 6). O leitor de tela lê "menos R$ 112,30".
 - **Zero**: `R$ 0,00` normal. Conta Fixa com valor 0 (pausada) mostra detalhe "Pausada".
 - Percentual: `formatarPercentual(5.5)` → `5,5%`. Aparece como detalhe da linha: "35% do Salário".
 - Mês: `formatarMes(2026, 12)` → "Dezembro de 2026"; `formatarMesCurto` → "dez/2026" (`src/lib/datas.ts`).

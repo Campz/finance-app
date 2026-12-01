@@ -11,7 +11,7 @@ import { formatarMes } from '@/lib/datas';
 import type { Mes } from '@/orcamento';
 
 import { CriarPrimeiroMes } from './CriarPrimeiroMes';
-import { ResumoMes } from './ResumoMes';
+import { OrcamentoDoMes } from './OrcamentoDoMes';
 
 type Carga =
   { tipo: 'carregando' | 'erro' | 'vazio' } | { tipo: 'mes'; mes: Mes };
@@ -86,7 +86,7 @@ export function MesAtual({ userId }: { userId: string }) {
         sobretitulo="Mês Atual"
         rodape={rodape}
       >
-        <ResumoMes
+        <OrcamentoDoMes
           key={mes.id}
           userId={userId}
           mes={mes}

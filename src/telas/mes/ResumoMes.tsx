@@ -7,7 +7,7 @@ import { Cartao } from '@/components/Cartao';
 import { Texto } from '@/components/Texto';
 import { useCores } from '@/components/tema';
 import { atualizarSalarioEPercentuais } from '@/dados/mes';
-import type { Mes, SalarioEPercentuais } from '@/orcamento';
+import type { EntradaResumo, Mes, SalarioEPercentuais } from '@/orcamento';
 
 import { CamposOrcamento, useRascunhoOrcamento } from './CamposOrcamento';
 import { LinhasResumo } from './LinhasResumo';
@@ -15,6 +15,7 @@ import { LinhasResumo } from './LinhasResumo';
 type Props = {
   userId: string;
   mes: Mes;
+  contasFixas?: EntradaResumo['contasFixas'];
   aoSalvar: (mes: Mes) => void;
 };
 
@@ -27,6 +28,7 @@ const CAMPOS = [
 function EdicaoResumo({
   userId,
   mes,
+  contasFixas,
   aoSalvar,
   aoConcluir,
 }: Props & { aoConcluir: () => void }) {
@@ -143,7 +145,7 @@ function EdicaoResumo({
           borderBottomWidth: StyleSheet.hairlineWidth,
         }}
       />
-      <LinhasResumo valores={rascunho.valores} />
+      <LinhasResumo valores={{ ...rascunho.valores, contasFixas }} />
     </Cartao>
   );
 }
@@ -168,7 +170,10 @@ export function ResumoMes(props: Props) {
         />
       }
     >
-      <LinhasResumo valores={props.mes} mostrarSalario />
+      <LinhasResumo
+        valores={{ ...props.mes, contasFixas: props.contasFixas }}
+        mostrarSalario
+      />
     </Cartao>
   );
 }
