@@ -47,3 +47,23 @@ Se for usar os comandos de migrations mais adiante, rode `npx supabase login` e 
 5. Teste **Entrar com Google** e **Sair** no aparelho. Depois de autorizar o Google no navegador, o link `financeapp://auth/callback` reabre o app.
 
 [Guia de development build Android da Expo](https://docs.expo.dev/tutorial/eas/android-development-build/)
+
+## 6. Deploy
+
+### Web na Vercel
+
+1. Importe `Campz/finance-app` no painel da Vercel e mantenha o comando de build `npx expo export --platform web` e diretório de saída `dist` (já definidos em `vercel.json`). O app usa `web.output: "single"`, que exporta uma SPA; o rewrite envia rotas diretas como `/auth/callback` e `/login` para `index.html`.
+2. Em **Project Settings → Environment Variables**, cadastre `EXPO_PUBLIC_SUPABASE_URL` e `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` para Production (e Preview se desejado). São valores públicos embutidos no bundle; nunca cadastre `service_role` ou segredo nessas variáveis.
+3. Faça o primeiro deploy pelo painel. Anote a URL atribuída, por exemplo `https://finance-app.vercel.app`.
+4. No Supabase, em **Authentication → URL Configuration**, defina **Site URL** como a URL de produção e inclua `https://<app>.vercel.app/**` em **Redirect URLs**, mantendo `financeapp://auth/callback` e URLs locais necessárias.
+5. No Google Cloud, abra o OAuth client **Web application** e acrescente `https://<app>.vercel.app` em **Authorized JavaScript origins**. O redirect URI continua sendo `https://<ref>.supabase.co/auth/v1/callback`.
+6. Para publicar mudanças web, envie o commit à branch conectada à Vercel; cada commit gera deploy e o deploy da branch de produção atualiza a URL de produção.
+
+### APK Android interno via EAS
+
+1. No Expo dashboard, abra o projeto e em **Environment variables** cadastre `EXPO_PUBLIC_SUPABASE_URL` e `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` no ambiente `preview`. São variáveis públicas do app; não use segredos administrativos `service_role`.
+2. Na raiz do repo, rode `eas build --profile preview --platform android` (ou `npm run build:preview:android`). O perfil `preview` gera APK instalável com distribuição interna.
+3. Abra a URL do build concluído no Expo dashboard ou no link fornecido pela CLI, baixe o APK e instale no Android. Autorize a instalação pelo navegador/arquivos se o sistema pedir.
+4. Para publicar nova versão, rode novamente o build preview após as mudanças; compartilhe o novo link/APK com os usuários internos. A versão web publica via commit na branch conectada à Vercel.
+
+A documentação do Expo descreve `web.output: "single"` como SPA com um `index.html`; `static` gera HTML por rota. A opção existente `single` é a adequada aqui porque a Vercel aplica fallback SPA. Veja [formatos de saída do Expo](https://docs.expo.dev/versions/latest/config/app/) e [publicação web](https://docs.expo.dev/guides/publishing-websites/).
