@@ -8,6 +8,10 @@ export default function Layout() {
         name="conta-fixa/[mesId]"
         options={{ presentation: 'modal' }}
       />
+      <Stack.Screen
+        name="compra-parcelada"
+        options={{ presentation: 'modal' }}
+      />
     </Stack>
   );
 }

@@ -36,7 +36,7 @@ No painel do Supabase, escolha **New project** e selecione **South America (São
 3. Rode `npx expo start --web` e abra `http://localhost:8081`. Mantenha a porta 8081 livre antes de iniciar e use esse endereço no navegador.
 4. Clique em **Entrar com Google** e use o e-mail autorizado na etapa 2. Confira **Nenhum Mês ainda**, clique em **Sair** e confirme que a tela de login volta.
 
-Para habilitar a criação do primeiro Mês e o cadastro de Assinaturas, revise e
+Para habilitar a criação do primeiro Mês e o cadastro de Assinaturas e Compras Parceladas, revise e
 aplique as migrations em `supabase/migrations/` antes de testar o orçamento.
 Na raiz do repositório, substitua `<ref>` pelo identificador da etapa 1 e rode:
 

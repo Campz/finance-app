@@ -20,6 +20,18 @@ type LinhaAssinatura = {
   created_at: string;
 };
 
+type LinhaCompraParcelada = {
+  id: string;
+  user_id: string;
+  mes_id: string;
+  nome: string;
+  valor_parcela_centavos: number;
+  parcela_atual: number;
+  total_parcelas: number;
+  ordem: number;
+  created_at: string;
+};
+
 type LinhaContaFixa = {
   id: string;
   user_id: string;
@@ -44,6 +56,21 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: 'assinatura_user_id_mes_id_fkey';
+            columns: ['user_id', 'mes_id'];
+            isOneToOne: false;
+            referencedRelation: 'mes';
+            referencedColumns: ['user_id', 'id'];
+          },
+        ];
+      };
+      compra_parcelada: {
+        Row: LinhaCompraParcelada;
+        Insert: Pick<LinhaCompraParcelada, 'mes_id' | 'nome' | 'valor_parcela_centavos' | 'parcela_atual' | 'total_parcelas'> &
+          Partial<Pick<LinhaCompraParcelada, 'id' | 'user_id' | 'created_at'>>;
+        Update: Partial<Omit<LinhaCompraParcelada, 'ordem'>>;
+        Relationships: [
+          {
+            foreignKeyName: 'compra_parcelada_user_id_mes_id_fkey';
             columns: ['user_id', 'mes_id'];
             isOneToOne: false;
             referencedRelation: 'mes';
