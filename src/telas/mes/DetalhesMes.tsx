@@ -4,10 +4,12 @@ import { useEffect, useState } from 'react';
 import { Botao } from '@/components/Botao';
 import { Estado } from '@/components/Estado';
 import { listarAssinaturas } from '@/dados/assinaturas';
-import type { Assinatura, Mes } from '@/orcamento';
+import { calcularResumo, type Assinatura, type Mes } from '@/orcamento';
 
+import { ContasFixas } from './ContasFixas';
 import { ListaAssinaturas } from './ListaAssinaturas';
 import { ResumoMes } from './ResumoMes';
+import { useContasFixas } from './useContasFixas';
 
 type Props = {
   userId: string;
@@ -21,6 +23,9 @@ export function DetalhesMes({ userId, mes, aoSalvar }: Props) {
   const [tentativa, definirTentativa] = useState(0);
   const focado = useIsFocused();
   const mesId = mes.id;
+  const listaContas = useContasFixas(userId, mesId);
+  const contasFixas = listaContas.contas;
+  const { contasFixasCentavos } = calcularResumo({ ...mes, contasFixas });
 
   useEffect(() => {
     if (!focado) return;
@@ -58,24 +63,29 @@ export function DetalhesMes({ userId, mes, aoSalvar }: Props) {
     </Estado>
   );
 
-  if (!assinaturas) {
-    return erro ? (
-      erroDeCarga
-    ) : (
-      <Estado tipo="carregando" titulo="Carregando…" />
-    );
-  }
-
   return (
     <>
-      <ResumoMes
-        userId={userId}
-        mes={mes}
-        aoSalvar={aoSalvar}
-        assinaturas={assinaturas}
+      {contasFixas && assinaturas && (
+        <ResumoMes
+          userId={userId}
+          mes={mes}
+          aoSalvar={aoSalvar}
+          contasFixas={contasFixas}
+          assinaturas={assinaturas}
+        />
+      )}
+      <ContasFixas
+        mesId={mesId}
+        lista={listaContas}
+        totalCentavos={contasFixasCentavos}
       />
       {erroDeCarga}
-      <ListaAssinaturas mesId={mesId} assinaturas={assinaturas} />
+      {!assinaturas && !erro && (
+        <Estado tipo="carregando" titulo="Carregando…" />
+      )}
+      {assinaturas && (
+        <ListaAssinaturas mesId={mesId} assinaturas={assinaturas} />
+      )}
     </>
   );
 }

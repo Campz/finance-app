@@ -10,9 +10,14 @@ describe('calcularResumo', () => {
         percentualDizimo: 5,
         percentualInvestimento: 35,
       }),
-    ).toMatchObject({
+    ).toEqual({
       dizimoCentavos: 17460,
       tetoCartaoCentavos: 122220,
+      contasFixasCentavos: 0,
+      gastoCartaoCentavos: 0,
+      percentualTetoUtilizado: 0,
+      investimentoCentavos: 122220,
+      tetoEstourado: false,
       disponivelCentavos: 209520,
     });
   });
@@ -24,9 +29,14 @@ describe('calcularResumo', () => {
         percentualDizimo: 5,
         percentualInvestimento: 35,
       }),
-    ).toMatchObject({
+    ).toEqual({
       dizimoCentavos: 0,
       tetoCartaoCentavos: 0,
+      contasFixasCentavos: 0,
+      gastoCartaoCentavos: 0,
+      percentualTetoUtilizado: null,
+      investimentoCentavos: 0,
+      tetoEstourado: false,
       disponivelCentavos: 0,
     });
   });
@@ -38,9 +48,14 @@ describe('calcularResumo', () => {
         percentualDizimo: 0,
         percentualInvestimento: 0,
       }),
-    ).toMatchObject({
+    ).toEqual({
       dizimoCentavos: 0,
       tetoCartaoCentavos: 0,
+      contasFixasCentavos: 0,
+      gastoCartaoCentavos: 0,
+      percentualTetoUtilizado: null,
+      investimentoCentavos: 0,
+      tetoEstourado: false,
       disponivelCentavos: 349200,
     });
   });
@@ -52,9 +67,14 @@ describe('calcularResumo', () => {
         percentualDizimo: 100,
         percentualInvestimento: 0,
       }),
-    ).toMatchObject({
+    ).toEqual({
       dizimoCentavos: 349200,
       tetoCartaoCentavos: 0,
+      contasFixasCentavos: 0,
+      gastoCartaoCentavos: 0,
+      percentualTetoUtilizado: null,
+      investimentoCentavos: 0,
+      tetoEstourado: false,
       disponivelCentavos: 0,
     });
   });
@@ -66,9 +86,14 @@ describe('calcularResumo', () => {
         percentualDizimo: 0,
         percentualInvestimento: 100,
       }),
-    ).toMatchObject({
+    ).toEqual({
       dizimoCentavos: 0,
       tetoCartaoCentavos: 349200,
+      contasFixasCentavos: 0,
+      gastoCartaoCentavos: 0,
+      percentualTetoUtilizado: 0,
+      investimentoCentavos: 349200,
+      tetoEstourado: false,
       disponivelCentavos: 0,
     });
   });
@@ -80,9 +105,14 @@ describe('calcularResumo', () => {
         percentualDizimo: 100,
         percentualInvestimento: 100,
       }),
-    ).toMatchObject({
+    ).toEqual({
       dizimoCentavos: 349200,
       tetoCartaoCentavos: 349200,
+      contasFixasCentavos: 0,
+      gastoCartaoCentavos: 0,
+      percentualTetoUtilizado: 0,
+      investimentoCentavos: 349200,
+      tetoEstourado: false,
       disponivelCentavos: -349200,
     });
   });
@@ -94,9 +124,14 @@ describe('calcularResumo', () => {
         percentualDizimo: 5.5,
         percentualInvestimento: 35.25,
       }),
-    ).toMatchObject({
+    ).toEqual({
       dizimoCentavos: 19206,
       tetoCartaoCentavos: 123093,
+      contasFixasCentavos: 0,
+      gastoCartaoCentavos: 0,
+      percentualTetoUtilizado: 0,
+      investimentoCentavos: 123093,
+      tetoEstourado: false,
       disponivelCentavos: 206901,
     });
   });
@@ -108,9 +143,14 @@ describe('calcularResumo', () => {
         percentualDizimo: 50,
         percentualInvestimento: 0,
       }),
-    ).toMatchObject({
+    ).toEqual({
       dizimoCentavos: 63,
       tetoCartaoCentavos: 0,
+      contasFixasCentavos: 0,
+      gastoCartaoCentavos: 0,
+      percentualTetoUtilizado: null,
+      investimentoCentavos: 0,
+      tetoEstourado: false,
       disponivelCentavos: 62,
     });
   });
@@ -122,9 +162,14 @@ describe('calcularResumo', () => {
         percentualDizimo: 25,
         percentualInvestimento: 0,
       }),
-    ).toMatchObject({
+    ).toEqual({
       dizimoCentavos: 31,
       tetoCartaoCentavos: 0,
+      contasFixasCentavos: 0,
+      gastoCartaoCentavos: 0,
+      percentualTetoUtilizado: null,
+      investimentoCentavos: 0,
+      tetoEstourado: false,
       disponivelCentavos: 94,
     });
   });
@@ -136,9 +181,14 @@ describe('calcularResumo', () => {
         percentualDizimo: 5.5,
         percentualInvestimento: 35.25,
       }),
-    ).toMatchObject({
+    ).toEqual({
       dizimoCentavos: 138,
       tetoCartaoCentavos: 882,
+      contasFixasCentavos: 0,
+      gastoCartaoCentavos: 0,
+      percentualTetoUtilizado: 0,
+      investimentoCentavos: 882,
+      tetoEstourado: false,
       disponivelCentavos: 1481,
     });
   });
@@ -150,9 +200,14 @@ describe('calcularResumo', () => {
         percentualDizimo: 60,
         percentualInvestimento: 60,
       }),
-    ).toMatchObject({
+    ).toEqual({
       dizimoCentavos: 209520,
       tetoCartaoCentavos: 209520,
+      contasFixasCentavos: 0,
+      gastoCartaoCentavos: 0,
+      percentualTetoUtilizado: 0,
+      investimentoCentavos: 209520,
+      tetoEstourado: false,
       disponivelCentavos: -69840,
     });
   });
@@ -176,9 +231,14 @@ describe('calcularResumo', () => {
         percentualDizimo: 5,
         percentualInvestimento: 35,
       }),
-    ).toMatchObject({
+    ).toEqual({
       dizimoCentavos: 107374182,
       tetoCartaoCentavos: 751619276,
+      contasFixasCentavos: 0,
+      gastoCartaoCentavos: 0,
+      percentualTetoUtilizado: 0,
+      investimentoCentavos: 751619276,
+      tetoEstourado: false,
       disponivelCentavos: 1288490189,
     });
   });
