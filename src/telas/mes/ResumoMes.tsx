@@ -23,6 +23,7 @@ type Props = {
   contasFixas?: EntradaResumo['contasFixas'];
   aoSalvar: (mes: Mes) => void;
   assinaturas?: EntradaResumo['assinaturas'];
+  parcelas?: EntradaResumo['parcelas'];
 };
 
 const CAMPOS = [
@@ -38,6 +39,7 @@ function EdicaoResumo({
   aoSalvar,
   aoConcluir,
   assinaturas,
+  parcelas,
 }: Props & { aoConcluir: () => void }) {
   const rascunho = useRascunhoOrcamento({
     salarioCentavos: mes.salarioCentavos,
@@ -51,7 +53,7 @@ function EdicaoResumo({
   const salvo = useRef<Partial<SalarioEPercentuais>>(rascunho.valores);
   const fila = useRef(Promise.resolve(true));
   const cores = useCores();
-  const valores = { ...rascunho.valores, contasFixas, assinaturas };
+  const valores = { ...rascunho.valores, contasFixas, assinaturas, parcelas };
   const resumo = calcularResumo(valores);
   const temAlteracoes = CAMPOS.some(
     (campo) => rascunho.valores[campo] !== mes[campo],
@@ -172,6 +174,7 @@ export function ResumoMes(props: Props) {
     ...props.mes,
     contasFixas: props.contasFixas,
     assinaturas: props.assinaturas,
+    parcelas: props.parcelas,
   };
   const resumo = calcularResumo(valores);
 

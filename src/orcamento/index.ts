@@ -1,4 +1,5 @@
 import { totalAssinaturas, type DadosAssinatura } from './assinaturas';
+import { totalParcelasCentavos } from './comprasParceladas';
 
 export type SalarioEPercentuais = {
   salarioCentavos: number;
@@ -18,6 +19,16 @@ export {
   totalAssinaturas,
   VALOR_MAXIMO_ASSINATURA_CENTAVOS,
 } from './assinaturas';
+
+export type {
+  CompraParcelada,
+  DadosCompraParcelada,
+} from './comprasParceladas';
+export {
+  lerParcelas,
+  totalParcelasCentavos,
+  VALOR_MAXIMO_PARCELA_CENTAVOS,
+} from './comprasParceladas';
 
 export type ContaFixa = {
   id: string;
@@ -74,11 +85,7 @@ export function calcularResumo({
     percentualInvestimento,
   );
   const gastoCartaoCentavos =
-    totalAssinaturas(assinaturas) +
-    parcelas.reduce(
-      (total, parcela) => total + parcela.valorParcelaCentavos,
-      0,
-    );
+    totalAssinaturas(assinaturas) + totalParcelasCentavos(parcelas);
   const investimentoCentavos = tetoCartaoCentavos - gastoCartaoCentavos;
 
   const contasFixasCentavos = contasFixas.reduce(
