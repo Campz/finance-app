@@ -9,6 +9,8 @@ import { ALVO_TOQUE, espaco, useCores } from './tema';
 type Props = {
   rotulo: string;
   centavos: number;
+  /** Rótulo do total à direita quando o rótulo da linha nomeia um item. */
+  rotuloValor?: string;
   /** Texto menor sob o rótulo (ex.: "5% do Salário", "Parcela 2/6"). */
   detalhe?: string;
   /** Destaca a linha (ex.: Disponível): valor maior e em negrito. */
@@ -27,6 +29,7 @@ type Props = {
 export function LinhaValor({
   rotulo,
   centavos,
+  rotuloValor,
   detalhe,
   enfase,
   empilhada,
@@ -37,7 +40,7 @@ export function LinhaValor({
   const cores = useCores();
   const valorFalado =
     centavos < 0 ? `menos ${formatarBRL(-centavos)}` : formatarBRL(centavos);
-  const rotuloAcessivel = [rotulo, detalhe, valorFalado]
+  const rotuloAcessivel = [rotulo, detalhe, rotuloValor, valorFalado]
     .filter(Boolean)
     .join(', ');
 
@@ -51,12 +54,19 @@ export function LinhaValor({
           </Texto>
         )}
       </View>
-      <ValorBRL
-        centavos={centavos}
-        tom={tom}
-        variante={enfase ? 'destaque' : 'valor'}
-        style={estilos.valor}
-      />
+      <View>
+        {rotuloValor && (
+          <Texto variante="legenda" tom="secundario" style={estilos.valor}>
+            {rotuloValor}
+          </Texto>
+        )}
+        <ValorBRL
+          centavos={centavos}
+          tom={tom}
+          variante={enfase ? 'destaque' : 'valor'}
+          style={estilos.valor}
+        />
+      </View>
     </>
   );
 
