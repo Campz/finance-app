@@ -3,19 +3,26 @@ import { StyleSheet, View } from 'react-native';
 
 import { Aviso } from '@/components/Aviso';
 import { Botao } from '@/components/Botao';
-import { Cartao } from '@/components/Cartao';
 import { Texto } from '@/components/Texto';
 import { useCores } from '@/components/tema';
 import { atualizarSalarioEPercentuais } from '@/dados/mes';
-import type { Mes, SalarioEPercentuais } from '@/orcamento';
+import {
+  calcularResumo,
+  type EntradaResumo,
+  type Mes,
+  type SalarioEPercentuais,
+} from '@/orcamento';
 
 import { CamposOrcamento, useRascunhoOrcamento } from './CamposOrcamento';
+import { CartaoResumo } from './CartaoResumo';
 import { LinhasResumo } from './LinhasResumo';
 
 type Props = {
   userId: string;
   mes: Mes;
+  contasFixas?: EntradaResumo['contasFixas'];
   aoSalvar: (mes: Mes) => void;
+  assinaturas?: EntradaResumo['assinaturas'];
 };
 
 const CAMPOS = [
@@ -27,8 +34,10 @@ const CAMPOS = [
 function EdicaoResumo({
   userId,
   mes,
+  contasFixas,
   aoSalvar,
   aoConcluir,
+  assinaturas,
 }: Props & { aoConcluir: () => void }) {
   const rascunho = useRascunhoOrcamento({
     salarioCentavos: mes.salarioCentavos,
@@ -42,6 +51,8 @@ function EdicaoResumo({
   const salvo = useRef<Partial<SalarioEPercentuais>>(rascunho.valores);
   const fila = useRef(Promise.resolve(true));
   const cores = useCores();
+  const valores = { ...rascunho.valores, contasFixas, assinaturas };
+  const resumo = calcularResumo(valores);
   const temAlteracoes = CAMPOS.some(
     (campo) => rascunho.valores[campo] !== mes[campo],
   );
@@ -98,8 +109,8 @@ function EdicaoResumo({
   }
 
   return (
-    <Cartao
-      titulo="Resumo"
+    <CartaoResumo
+      resumo={resumo}
       acao={
         <Botao
           variante="texto"
@@ -143,8 +154,8 @@ function EdicaoResumo({
           borderBottomWidth: StyleSheet.hairlineWidth,
         }}
       />
-      <LinhasResumo valores={rascunho.valores} />
-    </Cartao>
+      <LinhasResumo valores={valores} resumo={resumo} />
+    </CartaoResumo>
   );
 }
 
@@ -157,9 +168,16 @@ export function ResumoMes(props: Props) {
     );
   }
 
+  const valores = {
+    ...props.mes,
+    contasFixas: props.contasFixas,
+    assinaturas: props.assinaturas,
+  };
+  const resumo = calcularResumo(valores);
+
   return (
-    <Cartao
-      titulo="Resumo"
+    <CartaoResumo
+      resumo={resumo}
       acao={
         <Botao
           variante="texto"
@@ -168,7 +186,7 @@ export function ResumoMes(props: Props) {
         />
       }
     >
-      <LinhasResumo valores={props.mes} mostrarSalario />
-    </Cartao>
+      <LinhasResumo valores={valores} resumo={resumo} mostrarSalario />
+    </CartaoResumo>
   );
 }

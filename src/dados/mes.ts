@@ -1,6 +1,11 @@
 import type { Database } from '@/lib/database.types';
 import { obterSupabase } from '@/lib/supabase';
-import type { Mes, NovoMes, SalarioEPercentuais } from '@/orcamento';
+import type {
+  EntradaResumo,
+  Mes,
+  NovoMes,
+  SalarioEPercentuais,
+} from '@/orcamento';
 
 type LinhaMes = Database['public']['Tables']['mes']['Row'];
 
@@ -45,19 +50,78 @@ export async function buscarMes(
   return data ? paraMes(data) : null;
 }
 
-const MESES_POR_PAGINA = 1000;
+const LINHAS_POR_PAGINA = 1000;
 
-export async function listarMeses(userId: string): Promise<Mes[]> {
-  const meses: Mes[] = [];
-  for (let inicio = 0; ; inicio += MESES_POR_PAGINA) {
-    const { data, error } = await consultarMesesEmOrdem(userId).range(
+async function listarPaginas<Linha>(
+  buscar: (
+    inicio: number,
+    fim: number,
+  ) => PromiseLike<
+    { data: Linha[]; error: null } | { data: null; error: unknown }
+  >,
+): Promise<Linha[]> {
+  const linhas: Linha[] = [];
+  for (let inicio = 0; ; inicio += LINHAS_POR_PAGINA) {
+    const { data, error } = await buscar(
       inicio,
-      inicio + MESES_POR_PAGINA - 1,
+      inicio + LINHAS_POR_PAGINA - 1,
     );
-    if (error) throw error;
-    meses.push(...data.map(paraMes));
-    if (data.length < MESES_POR_PAGINA) return meses;
+    if (!data) throw error;
+    linhas.push(...data);
+    if (data.length < LINHAS_POR_PAGINA) return linhas;
   }
+}
+
+function agruparPorMes<Linha extends { mes_id: string }, Item>(
+  linhas: Linha[],
+  converter: (linha: Linha) => Item,
+) {
+  const porMes = new Map<string, Item[]>();
+  for (const linha of linhas) {
+    const itens = porMes.get(linha.mes_id) ?? [];
+    itens.push(converter(linha));
+    porMes.set(linha.mes_id, itens);
+  }
+  return porMes;
+}
+
+export async function listarMeses(
+  userId: string,
+): Promise<(Mes & Pick<EntradaResumo, 'contasFixas' | 'assinaturas'>)[]> {
+  const supabase = obterSupabase();
+  const [meses, contas, assinaturas] = await Promise.all([
+    listarPaginas((inicio, fim) =>
+      consultarMesesEmOrdem(userId).range(inicio, fim),
+    ),
+    listarPaginas((inicio, fim) =>
+      supabase
+        .from('conta_fixa')
+        .select('mes_id, valor_total_centavos, percentual_usuario')
+        .eq('user_id', userId)
+        .order('id')
+        .range(inicio, fim),
+    ),
+    listarPaginas((inicio, fim) =>
+      supabase
+        .from('assinatura')
+        .select('mes_id, valor_centavos')
+        .eq('user_id', userId)
+        .order('id')
+        .range(inicio, fim),
+    ),
+  ]);
+  const contasPorMes = agruparPorMes(contas, (linha) => ({
+    valorTotalCentavos: linha.valor_total_centavos,
+    percentualUsuario: linha.percentual_usuario,
+  }));
+  const assinaturasPorMes = agruparPorMes(assinaturas, (linha) => ({
+    valorCentavos: linha.valor_centavos,
+  }));
+  return meses.map((linha) => ({
+    ...paraMes(linha),
+    contasFixas: contasPorMes.get(linha.id) ?? [],
+    assinaturas: assinaturasPorMes.get(linha.id) ?? [],
+  }));
 }
 
 export async function criarMes(userId: string, novo: NovoMes): Promise<Mes> {

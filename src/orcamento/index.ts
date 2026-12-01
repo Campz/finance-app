@@ -1,3 +1,5 @@
+import { totalAssinaturas, type DadosAssinatura } from './assinaturas';
+
 export type SalarioEPercentuais = {
   salarioCentavos: number;
   percentualDizimo: number;
@@ -11,17 +13,46 @@ export type NovoMes = SalarioEPercentuais & {
 
 export type Mes = NovoMes & { id: string };
 
-export type EntradaResumo = SalarioEPercentuais;
+export type { Assinatura, DadosAssinatura } from './assinaturas';
+export {
+  totalAssinaturas,
+  VALOR_MAXIMO_ASSINATURA_CENTAVOS,
+} from './assinaturas';
+
+export type ContaFixa = {
+  id: string;
+  nome: string;
+  valorTotalCentavos: number;
+  percentualUsuario: number;
+  pessoaId: string | null;
+  paga: boolean;
+  ordem: number;
+};
+
+export type EntradaResumo = SalarioEPercentuais & {
+  contasFixas?: readonly Pick<
+    ContaFixa,
+    'valorTotalCentavos' | 'percentualUsuario'
+  >[];
+  assinaturas?: readonly Pick<DadosAssinatura, 'valorCentavos'>[];
+  parcelas?: readonly { valorParcelaCentavos: number }[];
+};
 
 export type Resumo = {
   dizimoCentavos: number;
   tetoCartaoCentavos: number;
+  contasFixasCentavos: number;
+  gastoCartaoCentavos: number;
+  percentualTetoUtilizado: number | null;
+  investimentoCentavos: number;
+  tetoEstourado: boolean;
   disponivelCentavos: number;
 };
 
 export const PERCENTUAL_DIZIMO_PADRAO = 5;
 export const PERCENTUAL_INVESTIMENTO_PADRAO = 35;
 export const SALARIO_MAXIMO_CENTAVOS = 2_147_483_647;
+export const CONTA_FIXA_MAXIMA_CENTAVOS = 2_147_483_647;
 
 /** A escala de duas casas do percentual permite multiplicar só inteiros. */
 function aplicarPercentual(centavos: number, percentual: number): number {
@@ -33,16 +64,45 @@ export function calcularResumo({
   salarioCentavos,
   percentualDizimo,
   percentualInvestimento,
+  contasFixas = [],
+  assinaturas = [],
+  parcelas = [],
 }: EntradaResumo): Resumo {
   const dizimoCentavos = aplicarPercentual(salarioCentavos, percentualDizimo);
   const tetoCartaoCentavos = aplicarPercentual(
     salarioCentavos,
     percentualInvestimento,
   );
+  const gastoCartaoCentavos =
+    totalAssinaturas(assinaturas) +
+    parcelas.reduce(
+      (total, parcela) => total + parcela.valorParcelaCentavos,
+      0,
+    );
+  const investimentoCentavos = tetoCartaoCentavos - gastoCartaoCentavos;
+
+  const contasFixasCentavos = contasFixas.reduce(
+    (total, conta) =>
+      total +
+      aplicarPercentual(conta.valorTotalCentavos, conta.percentualUsuario),
+    0,
+  );
 
   return {
     dizimoCentavos,
     tetoCartaoCentavos,
-    disponivelCentavos: salarioCentavos - tetoCartaoCentavos - dizimoCentavos,
+    contasFixasCentavos,
+    gastoCartaoCentavos,
+    percentualTetoUtilizado:
+      tetoCartaoCentavos === 0
+        ? null
+        : (gastoCartaoCentavos / tetoCartaoCentavos) * 100,
+    investimentoCentavos,
+    tetoEstourado: investimentoCentavos < 0,
+    disponivelCentavos:
+      salarioCentavos -
+      contasFixasCentavos -
+      tetoCartaoCentavos -
+      dizimoCentavos,
   };
 }

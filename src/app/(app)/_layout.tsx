@@ -32,6 +32,11 @@ export default function Layout() {
           headerTintColor: cores.texto,
         }}
       />
+      <Stack.Screen name="assinatura" options={{ presentation: 'modal' }} />
+      <Stack.Screen
+        name="conta-fixa/[mesId]"
+        options={{ presentation: 'modal' }}
+      />
     </Stack>
   );
 }

@@ -12,12 +12,13 @@ import { useCores } from '@/components/tema';
 import { listarMeses } from '@/dados/mes';
 import { formatarMes, formatarMesCurto } from '@/lib/datas';
 import { formatarBRL } from '@/lib/dinheiro';
-import { calcularResumo, type Mes } from '@/orcamento';
+import { calcularResumo } from '@/orcamento';
 
 export function Historico({ userId }: { userId: string }) {
   const router = useRouter();
   const cores = useCores();
-  const [meses, definirMeses] = useState<Mes[]>();
+  const [meses, definirMeses] =
+    useState<Awaited<ReturnType<typeof listarMeses>>>();
   const [erro, definirErro] = useState(false);
   const [tentativa, definirTentativa] = useState(0);
 
@@ -112,8 +113,9 @@ export function Historico({ userId }: { userId: string }) {
                 rotulo={formatarMesCurto(mes.ano, mes.mes)}
                 detalhe={[
                   `Salário ${formatarBRL(mes.salarioCentavos)}`,
-                  `Teto do Cartão ${formatarBRL(resumo.tetoCartaoCentavos)}`,
-                  `Dízimo ${formatarBRL(resumo.dizimoCentavos)}`,
+                  `Contas Fixas ${formatarBRL(resumo.contasFixasCentavos)}`,
+                  `Gasto no Cartão ${formatarBRL(resumo.gastoCartaoCentavos)}`,
+                  `Investimento ${formatarBRL(resumo.investimentoCentavos)}`,
                 ].join('\n')}
                 centavos={resumo.disponivelCentavos}
                 rotuloValor="Disponível"

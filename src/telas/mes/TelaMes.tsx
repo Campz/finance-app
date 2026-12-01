@@ -5,7 +5,7 @@ import { Tela } from '@/components/Tela';
 import { formatarMes } from '@/lib/datas';
 import type { Mes } from '@/orcamento';
 
-import { ResumoMes } from './ResumoMes';
+import { DetalhesMes } from './DetalhesMes';
 
 type Props = {
   userId: string;
@@ -25,7 +25,7 @@ export function TelaMes({ userId, mes, aoSalvar, anterior, rodape }: Props) {
       {anterior && (
         <Aviso tom="atencao" titulo="Alterações aqui não mudam outros Meses." />
       )}
-      <ResumoMes key={mes.id} userId={userId} mes={mes} aoSalvar={aoSalvar} />
+      <DetalhesMes key={mes.id} userId={userId} mes={mes} aoSalvar={aoSalvar} />
     </Tela>
   );
 }
