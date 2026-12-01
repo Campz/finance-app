@@ -1,8 +1,10 @@
 import { useState } from 'react';
-import { Button, Text } from 'react-native';
 
 import { sair } from '@/auth/sessao';
-import { Painel } from '@/components/Painel';
+import { Aviso } from '@/components/Aviso';
+import { Botao } from '@/components/Botao';
+import { Estado } from '@/components/Estado';
+import { Tela } from '@/components/Tela';
 
 export default function MesAtual() {
   const [saindo, definirSaindo] = useState(false);
@@ -21,18 +23,29 @@ export default function MesAtual() {
   }
 
   return (
-    <Painel titulo="Nenhum Mês ainda">
-      <Button
-        color="#17634b"
-        title="Sair"
-        disabled={saindo}
-        onPress={encerrarSessao}
+    <Tela
+      centralizada
+      rodape={
+        <Botao
+          variante="texto"
+          titulo="Sair"
+          carregando={saindo}
+          aoPressionar={encerrarSessao}
+        />
+      }
+    >
+      <Estado
+        tipo="vazio"
+        titulo="Nenhum Mês ainda"
+        mensagem="Crie seu primeiro Mês para planejar o Salário, o Dízimo e o Teto do Cartão."
       />
       {erro && (
-        <Text accessibilityRole="alert">
-          Não foi possível sair. Tente novamente.
-        </Text>
+        <Aviso
+          tom="perigo"
+          titulo="Não foi possível sair"
+          mensagem="Tente novamente."
+        />
       )}
-    </Painel>
+    </Tela>
   );
 }
