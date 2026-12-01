@@ -3,31 +3,183 @@ import { describe, expect, it } from 'vitest';
 import { calcularResumo } from './index';
 
 describe('calcularResumo', () => {
-  it.each([
-    [349200, 5, 35, 17460, 122220, 209520],
-    [2501, 5.5, 35.25, 138, 882, 1481],
-    [125, 50, 1.2, 63, 2, 60],
-  ])(
-    'para %i centavos com Dízimo de %s%% e Investimento de %s%%, arredonda cada valor antes de calcular o Disponível',
-    (
-      salarioCentavos,
-      percentualDizimo,
-      percentualInvestimento,
-      dizimoCentavos,
-      tetoCartaoCentavos,
-      disponivelCentavos,
-    ) => {
-      expect(
-        calcularResumo({
-          salarioCentavos,
-          percentualDizimo,
-          percentualInvestimento,
-        }),
-      ).toEqual({
-        dizimoCentavos,
-        tetoCartaoCentavos,
-        disponivelCentavos,
-      });
-    },
-  );
+  it('reproduz o caso-âncora da planilha: Salário de R$ 3.492,00, Dízimo 5% e Investimento 35%', () => {
+    expect(
+      calcularResumo({
+        salarioCentavos: 349200,
+        percentualDizimo: 5,
+        percentualInvestimento: 35,
+      }),
+    ).toEqual({
+      dizimoCentavos: 17460,
+      tetoCartaoCentavos: 122220,
+      disponivelCentavos: 209520,
+    });
+  });
+
+  it('devolve tudo zerado quando o Salário é zero', () => {
+    expect(
+      calcularResumo({
+        salarioCentavos: 0,
+        percentualDizimo: 5,
+        percentualInvestimento: 35,
+      }),
+    ).toEqual({
+      dizimoCentavos: 0,
+      tetoCartaoCentavos: 0,
+      disponivelCentavos: 0,
+    });
+  });
+
+  it('deixa o Salário inteiro disponível quando os percentuais são zero', () => {
+    expect(
+      calcularResumo({
+        salarioCentavos: 349200,
+        percentualDizimo: 0,
+        percentualInvestimento: 0,
+      }),
+    ).toEqual({
+      dizimoCentavos: 0,
+      tetoCartaoCentavos: 0,
+      disponivelCentavos: 349200,
+    });
+  });
+
+  it('reserva o Salário inteiro no Dízimo quando o percentual é 100', () => {
+    expect(
+      calcularResumo({
+        salarioCentavos: 349200,
+        percentualDizimo: 100,
+        percentualInvestimento: 0,
+      }),
+    ).toEqual({
+      dizimoCentavos: 349200,
+      tetoCartaoCentavos: 0,
+      disponivelCentavos: 0,
+    });
+  });
+
+  it('reserva o Salário inteiro no Teto do Cartão quando o percentual é 100', () => {
+    expect(
+      calcularResumo({
+        salarioCentavos: 349200,
+        percentualDizimo: 0,
+        percentualInvestimento: 100,
+      }),
+    ).toEqual({
+      dizimoCentavos: 0,
+      tetoCartaoCentavos: 349200,
+      disponivelCentavos: 0,
+    });
+  });
+
+  it('deixa o Disponível negativo quando Dízimo e Investimento somam 200%', () => {
+    expect(
+      calcularResumo({
+        salarioCentavos: 349200,
+        percentualDizimo: 100,
+        percentualInvestimento: 100,
+      }),
+    ).toEqual({
+      dizimoCentavos: 349200,
+      tetoCartaoCentavos: 349200,
+      disponivelCentavos: -349200,
+    });
+  });
+
+  it('aceita percentuais com casa decimal', () => {
+    expect(
+      calcularResumo({
+        salarioCentavos: 349200,
+        percentualDizimo: 5.5,
+        percentualInvestimento: 35.25,
+      }),
+    ).toEqual({
+      dizimoCentavos: 19206,
+      tetoCartaoCentavos: 123093,
+      disponivelCentavos: 206901,
+    });
+  });
+
+  it('arredonda para cima quando o valor cai exatamente no meio centavo', () => {
+    expect(
+      calcularResumo({
+        salarioCentavos: 125,
+        percentualDizimo: 50,
+        percentualInvestimento: 0,
+      }),
+    ).toEqual({
+      dizimoCentavos: 63,
+      tetoCartaoCentavos: 0,
+      disponivelCentavos: 62,
+    });
+  });
+
+  it('arredonda para baixo quando o valor fica abaixo do meio centavo', () => {
+    expect(
+      calcularResumo({
+        salarioCentavos: 125,
+        percentualDizimo: 25,
+        percentualInvestimento: 0,
+      }),
+    ).toEqual({
+      dizimoCentavos: 31,
+      tetoCartaoCentavos: 0,
+      disponivelCentavos: 94,
+    });
+  });
+
+  it('arredonda Dízimo e Teto ao centavo antes de calcular o Disponível', () => {
+    expect(
+      calcularResumo({
+        salarioCentavos: 2501,
+        percentualDizimo: 5.5,
+        percentualInvestimento: 35.25,
+      }),
+    ).toEqual({
+      dizimoCentavos: 138,
+      tetoCartaoCentavos: 882,
+      disponivelCentavos: 1481,
+    });
+  });
+
+  it('deixa o Disponível negativo quando os percentuais somam mais de 100%', () => {
+    expect(
+      calcularResumo({
+        salarioCentavos: 349200,
+        percentualDizimo: 60,
+        percentualInvestimento: 60,
+      }),
+    ).toEqual({
+      dizimoCentavos: 209520,
+      tetoCartaoCentavos: 209520,
+      disponivelCentavos: -69840,
+    });
+  });
+
+  it('devolve apenas inteiros em centavos', () => {
+    const resumo = calcularResumo({
+      salarioCentavos: 12345,
+      percentualDizimo: 33.33,
+      percentualInvestimento: 66.67,
+    });
+
+    expect(Number.isInteger(resumo.dizimoCentavos)).toBe(true);
+    expect(Number.isInteger(resumo.tetoCartaoCentavos)).toBe(true);
+    expect(Number.isInteger(resumo.disponivelCentavos)).toBe(true);
+  });
+
+  it('calcula com o Salário máximo aceito pelo app', () => {
+    expect(
+      calcularResumo({
+        salarioCentavos: 2147483647,
+        percentualDizimo: 5,
+        percentualInvestimento: 35,
+      }),
+    ).toEqual({
+      dizimoCentavos: 107374182,
+      tetoCartaoCentavos: 751619276,
+      disponivelCentavos: 1288490189,
+    });
+  });
 });
