@@ -8,8 +8,10 @@ import { Estado } from '@/components/Estado';
 import { LinhaValor } from '@/components/LinhaValor';
 import { Texto } from '@/components/Texto';
 import { ALVO_TOQUE, useCores } from '@/components/tema';
-import type { ContaFixa } from '@/orcamento';
+import { formatarBRL } from '@/lib/dinheiro';
+import { calcularPartesContaFixa, type ContaFixa } from '@/orcamento';
 
+import type { AcertoComPessoa } from './DestaquesAcerto';
 import type { useContasFixas } from './useContasFixas';
 
 function CaixaPaga({
@@ -56,10 +58,14 @@ export function ContasFixas({
   mesId,
   lista,
   totalCentavos,
+  nomesPessoas,
+  acertos,
 }: {
   mesId: string;
   lista: ReturnType<typeof useContasFixas>;
   totalCentavos: number;
+  nomesPessoas: ReadonlyMap<string, string>;
+  acertos: readonly AcertoComPessoa[];
 }) {
   const bloqueada =
     lista.pagamentoPendente || lista.carregando || lista.erroCarga;
@@ -118,7 +124,7 @@ export function ContasFixas({
             <LinhaValor
               rotulo={conta.nome}
               centavos={conta.valorTotalCentavos}
-              detalhe={conta.valorTotalCentavos === 0 ? 'Pausada' : undefined}
+              detalhe={detalharConta(conta, nomesPessoas)}
               dicaAcessibilidade={`Editar ${conta.nome}`}
               aoPressionar={
                 bloqueada ? undefined : () => abrirFormulario(conta.id)
@@ -130,8 +136,32 @@ export function ContasFixas({
       {lista.contas && (
         <LinhaValor rotulo="Total (sua parte)" centavos={totalCentavos} />
       )}
+      {acertos.map(({ pessoaId, nome, valorCentavos, recebido }) => (
+        <LinhaValor
+          key={pessoaId}
+          rotulo={`Acerto com ${nome}`}
+          detalhe={recebido ? 'Recebido' : undefined}
+          centavos={valorCentavos}
+        />
+      ))}
     </Cartao>
   );
+}
+
+function detalharConta(
+  conta: ContaFixa,
+  nomesPessoas: ReadonlyMap<string, string>,
+) {
+  if (!conta.pessoaId)
+    return conta.valorTotalCentavos === 0 ? 'Pausada' : undefined;
+
+  const nome = nomesPessoas.get(conta.pessoaId);
+  const { parteUsuarioCentavos, partePessoaCentavos } =
+    calcularPartesContaFixa(conta);
+  const divisao = nome ? `Dividida com ${nome}` : 'Conta Dividida';
+  const partePessoa = nome ? `parte de ${nome}` : 'parte da Pessoa';
+  const detalhe = `${divisao} · sua parte ${formatarBRL(parteUsuarioCentavos)} · ${partePessoa} ${formatarBRL(partePessoaCentavos)}`;
+  return conta.valorTotalCentavos === 0 ? `${detalhe} · Pausada` : detalhe;
 }
 
 const estilos = StyleSheet.create({

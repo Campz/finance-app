@@ -1,4 +1,4 @@
-import type { ComponentProps } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Aviso } from '@/components/Aviso';
@@ -12,12 +12,15 @@ export function CartaoResumo({
   resumo,
   children,
   acao,
+  destaques,
 }: Pick<ComponentProps<typeof Cartao>, 'children' | 'acao'> & {
   resumo: Resumo;
+  destaques?: ReactNode;
 }) {
   return (
     <>
       <AlertaTetoCartao resumo={resumo} />
+      {destaques}
       <Cartao titulo="Resumo" acao={acao}>
         {children}
         <LinhasCartao resumo={resumo} />

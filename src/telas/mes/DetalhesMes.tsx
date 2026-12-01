@@ -1,11 +1,14 @@
+import { Aviso } from '@/components/Aviso';
 import { Botao } from '@/components/Botao';
 import { Estado } from '@/components/Estado';
 import { calcularResumo, type Mes } from '@/orcamento';
 
 import { ContasFixas } from './ContasFixas';
+import { DestaquesAcerto } from './DestaquesAcerto';
 import { ListaAssinaturas } from './ListaAssinaturas';
 import { ListaComprasParceladas } from './ListaComprasParceladas';
 import { ResumoMes } from './ResumoMes';
+import { useAcertosMes } from './useAcertosMes';
 import { useContasFixas } from './useContasFixas';
 import { useItensCartaoMes } from './useItensCartaoMes';
 
@@ -20,7 +23,54 @@ export function DetalhesMes({ userId, mes, aoSalvar }: Props) {
   const { itens, erro, tentarNovamente } = useItensCartaoMes(userId, mesId);
   const listaContas = useContasFixas(userId, mesId);
   const contasFixas = listaContas.contas;
-  const { contasFixasCentavos } = calcularResumo({ ...mes, contasFixas });
+  const acertosMes = useAcertosMes(userId, mesId);
+  const nomesPessoas = new Map(
+    acertosMes.dados?.pessoas.map(({ id, nome }) => [id, nome]),
+  );
+  const { contasFixasCentavos, acertos } = calcularResumo({
+    ...mes,
+    contasFixas,
+    acertos: acertosMes.dados?.situacoes,
+  });
+  const acertosComPessoa =
+    acertos?.flatMap((acerto) => {
+      const nome = nomesPessoas.get(acerto.pessoaId);
+      return nome ? [{ ...acerto, nome }] : [];
+    }) ?? [];
+
+  const destaques = (
+    <>
+      {acertosMes.erroCarga && (
+        <Aviso
+          tom="perigo"
+          titulo="Não foi possível carregar os Acertos"
+          mensagem="Confira a conexão e tente de novo."
+        >
+          <Botao
+            titulo="Tentar de novo"
+            variante="secundario"
+            aoPressionar={acertosMes.recarregar}
+          />
+        </Aviso>
+      )}
+      {acertosMes.erroRecebimento && (
+        <Aviso
+          tom="perigo"
+          titulo="Não foi possível marcar o Acerto como recebido"
+          mensagem="Confira a conexão e tente de novo."
+        />
+      )}
+      <DestaquesAcerto
+        acertos={acertosComPessoa}
+        bloqueado={
+          acertosMes.bloqueado ||
+          listaContas.carregando ||
+          listaContas.erroCarga
+        }
+        aoReceber={acertosMes.receber}
+      />
+    </>
+  );
 
   const erroDeCarga = erro && (
     <Estado
@@ -42,12 +92,16 @@ export function DetalhesMes({ userId, mes, aoSalvar }: Props) {
           contasFixas={contasFixas}
           assinaturas={itens.assinaturas}
           parcelas={itens.parcelas}
+          destaquesAcerto={destaques}
         />
       )}
+      {(!contasFixas || !itens) && destaques}
       <ContasFixas
         mesId={mesId}
         lista={listaContas}
         totalCentavos={contasFixasCentavos}
+        nomesPessoas={nomesPessoas}
+        acertos={acertosComPessoa}
       />
       {erroDeCarga}
       {!itens && !erro && <Estado tipo="carregando" titulo="Carregando…" />}

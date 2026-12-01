@@ -3,9 +3,8 @@ import { Tabs } from 'expo-router';
 
 import { ALVO_TOQUE, useCores } from '@/components/tema';
 
-export default function LayoutAbas() {
+export default function Abas() {
   const cores = useCores();
-
   return (
     <Tabs
       screenOptions={{
@@ -23,11 +22,11 @@ export default function LayoutAbas() {
         name="index"
         options={{
           title: 'Mês',
-          tabBarAccessibilityLabel: 'Mês Atual',
-          tabBarIcon: ({ color, size }) => (
+          tabBarAccessibilityLabel: 'Mês',
+          tabBarIcon: ({ focused, size }) => (
             <MaterialCommunityIcons
               name="calendar-month"
-              color={typeof color === 'string' ? color : cores.textoSecundario}
+              color={focused ? cores.primaria : cores.textoSecundario}
               size={size}
             />
           ),
@@ -38,10 +37,24 @@ export default function LayoutAbas() {
         options={{
           title: 'Histórico',
           tabBarAccessibilityLabel: 'Histórico',
-          tabBarIcon: ({ color, size }) => (
+          tabBarIcon: ({ focused, size }) => (
             <MaterialCommunityIcons
               name="history"
-              color={typeof color === 'string' ? color : cores.textoSecundario}
+              color={focused ? cores.primaria : cores.textoSecundario}
+              size={size}
+            />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="pessoas"
+        options={{
+          title: 'Pessoas',
+          tabBarAccessibilityLabel: 'Pessoas',
+          tabBarIcon: ({ focused, size }) => (
+            <MaterialCommunityIcons
+              name="account-multiple"
+              color={focused ? cores.primaria : cores.textoSecundario}
               size={size}
             />
           ),

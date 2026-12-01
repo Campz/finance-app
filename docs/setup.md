@@ -34,10 +34,9 @@ No painel do Supabase, escolha **New project** e selecione **South America (São
 1. Rode `cp .env.example .env`.
 2. Em `EXPO_PUBLIC_SUPABASE_URL`, informe a Project URL. Em `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, informe a chave Publishable ou `anon`. O Client Secret do Google fica apenas na configuração do provider no Supabase.
 3. Rode `npx expo start --web` e abra `http://localhost:8081`. Mantenha a porta 8081 livre antes de iniciar e use esse endereço no navegador.
-4. Clique em **Entrar com Google** e use o e-mail autorizado na etapa 2. Confira **Nenhum Mês ainda**, clique em **Sair** e confirme que a tela de login volta.
+4. Clique em **Entrar com Google** e use o e-mail autorizado na etapa 2. Confira **Nenhum Mês ainda**, abra a aba **Pessoas**, clique em **Sair** e confirme que a tela de login volta.
 
-Para habilitar a criação do primeiro Mês e o cadastro de Assinaturas e Compras Parceladas, revise e
-aplique as migrations em `supabase/migrations/` antes de testar o orçamento.
+Para habilitar o orçamento, revise e aplique as migrations em `supabase/migrations/` antes do teste.
 Na raiz do repositório, substitua `<ref>` pelo identificador da etapa 1 e rode:
 
 ```sh
@@ -46,8 +45,7 @@ npx supabase link --project-ref <ref>
 npm run db:push
 ```
 
-A tabela `conta_fixa` guarda `pessoa_id` como UUID opcional. A issue #8
-vai criar a tabela de Pessoas e acrescentar a chave estrangeira.
+Uma Pessoa vinculada a Contas Divididas em qualquer Mês só pode ser removida depois que os vínculos forem retirados. Isso preserva o orçamento desses Meses. Ao remover a Pessoa, os registros de recebimento dos Acertos dela são excluídos.
 
 ## 5. Gerar e instalar o development build no Android
 

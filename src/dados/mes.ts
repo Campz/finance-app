@@ -98,7 +98,7 @@ export async function listarMeses(
     listarPaginas((inicio, fim) =>
       supabase
         .from('conta_fixa')
-        .select('mes_id, valor_total_centavos, percentual_usuario')
+        .select('mes_id, valor_total_centavos, percentual_usuario, pessoa_id')
         .eq('user_id', userId)
         .order('id')
         .range(inicio, fim),
@@ -123,6 +123,7 @@ export async function listarMeses(
   const contasPorMes = agruparPorMes(contas, (linha) => ({
     valorTotalCentavos: linha.valor_total_centavos,
     percentualUsuario: linha.percentual_usuario,
+    pessoaId: linha.pessoa_id,
   }));
   const assinaturasPorMes = agruparPorMes(assinaturas, (linha) => ({
     valorCentavos: linha.valor_centavos,

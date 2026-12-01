@@ -15,6 +15,7 @@ export default function Layout() {
         contentStyle: { backgroundColor: cores.fundo },
       }}
     >
+      <Stack.Screen name="(abas)" />
       <Stack.Screen
         name="mes/[id]"
         options={{
@@ -33,6 +34,7 @@ export default function Layout() {
         }}
       />
       <Stack.Screen name="assinatura" options={{ presentation: 'modal' }} />
+      <Stack.Screen name="pessoa" options={{ presentation: 'modal' }} />
       <Stack.Screen
         name="conta-fixa/[mesId]"
         options={{ presentation: 'modal' }}

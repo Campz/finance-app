@@ -1,9 +1,6 @@
 import { useIsFocused } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
 
-import { sair } from '@/auth/sessao';
-import { Aviso } from '@/components/Aviso';
 import { Botao } from '@/components/Botao';
 import { Estado } from '@/components/Estado';
 import { Tela } from '@/components/Tela';
@@ -26,8 +23,6 @@ export function MesAtual({
   const [carga, definirCarga] = useState<Carga>({ tipo: 'carregando' });
   const [tentativa, definirTentativa] = useState(0);
   const [criando, definirCriando] = useState(false);
-  const [saindo, definirSaindo] = useState(false);
-  const [erroAoSair, definirErroAoSair] = useState(false);
 
   const focada = useIsFocused();
 
@@ -51,63 +46,20 @@ export function MesAtual({
     };
   }, [focada, userId, tentativa]);
 
-  async function encerrarSessao() {
-    definirSaindo(true);
-    definirErroAoSair(false);
-    try {
-      await sair();
-    } catch (erro) {
-      console.error('Falha ao sair', erro);
-      definirErroAoSair(true);
-    } finally {
-      definirSaindo(false);
-    }
-  }
-
-  const rodape = (
-    <>
-      {erroAoSair && (
-        <Aviso
-          tom="perigo"
-          titulo="Não foi possível sair"
-          mensagem="Tente novamente."
-        />
-      )}
-      <View style={estilos.sair}>
-        <Botao
-          variante="texto"
-          titulo="Sair"
-          carregando={saindo}
-          aoPressionar={encerrarSessao}
-        />
-      </View>
-    </>
-  );
-
   function mostrarMes(mes: Mes) {
     definirCarga({ tipo: 'mes', mes });
   }
 
   if (carga.tipo === 'mes') {
-    const { mes } = carga;
-    return (
-      <TelaMes
-        userId={userId}
-        mes={mes}
-        aoSalvar={mostrarMes}
-        rodape={rodape}
-      />
-    );
+    return <TelaMes userId={userId} mes={carga.mes} aoSalvar={mostrarMes} />;
   }
 
   if (carga.tipo === 'vazio' && (criando || iniciarCriacao)) {
-    return (
-      <CriarPrimeiroMes userId={userId} aoCriar={mostrarMes} sair={rodape} />
-    );
+    return <CriarPrimeiroMes userId={userId} aoCriar={mostrarMes} />;
   }
 
   return (
-    <Tela centralizada rodape={rodape}>
+    <Tela centralizada>
       {carga.tipo === 'carregando' && (
         <Estado tipo="carregando" titulo="Carregando…" />
       )}
@@ -141,5 +93,3 @@ export function MesAtual({
     </Tela>
   );
 }
-
-const estilos = StyleSheet.create({ sair: { alignItems: 'center' } });
