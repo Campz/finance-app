@@ -39,6 +39,20 @@ export async function buscarMesAtual(userId: string): Promise<Mes | null> {
   return data ? paraMes(data) : null;
 }
 
+export class MesAtualDesatualizado extends Error {}
+
+export async function abrirProximoMes(mesAtualId: string): Promise<Mes> {
+  const { data, error } = await obterSupabase()
+    .rpc('abrir_mes', { mes_atual_id: mesAtualId })
+    .single();
+
+  if (error?.code === 'PT409' || error?.code === '23505') {
+    throw new MesAtualDesatualizado(error.message);
+  }
+  if (error) throw error;
+  return paraMes(data);
+}
+
 export async function buscarMes(
   userId: string,
   id: string,

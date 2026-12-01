@@ -14,6 +14,8 @@ export type NovoMes = SalarioEPercentuais & {
 
 export type Mes = NovoMes & { id: string };
 
+export { abrirMes, type MesComItens } from './abrirMes';
+
 export type { Assinatura, DadosAssinatura } from './assinaturas';
 export {
   totalAssinaturas,

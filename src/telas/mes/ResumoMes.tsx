@@ -25,6 +25,7 @@ type Props = {
   assinaturas?: EntradaResumo['assinaturas'];
   parcelas?: EntradaResumo['parcelas'];
   destaquesAcerto?: ReactNode;
+  aoMudarEdicao?: (editando: boolean) => void;
 };
 
 const CAMPOS = [
@@ -167,10 +168,13 @@ function EdicaoResumo({
 export function ResumoMes(props: Props) {
   const [editando, definirEditando] = useState(false);
 
+  function mudarEdicao(ativa: boolean) {
+    definirEditando(ativa);
+    props.aoMudarEdicao?.(ativa);
+  }
+
   if (editando) {
-    return (
-      <EdicaoResumo {...props} aoConcluir={() => definirEditando(false)} />
-    );
+    return <EdicaoResumo {...props} aoConcluir={() => mudarEdicao(false)} />;
   }
 
   const valores = {
@@ -189,7 +193,7 @@ export function ResumoMes(props: Props) {
         <Botao
           variante="texto"
           titulo="Editar"
-          aoPressionar={() => definirEditando(true)}
+          aoPressionar={() => mudarEdicao(true)}
         />
       }
     >
