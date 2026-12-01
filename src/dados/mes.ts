@@ -1,6 +1,11 @@
 import type { Database } from '@/lib/database.types';
 import { obterSupabase } from '@/lib/supabase';
-import type { Mes, NovoMes, SalarioEPercentuais } from '@/orcamento';
+import type {
+  EntradaResumo,
+  Mes,
+  NovoMes,
+  SalarioEPercentuais,
+} from '@/orcamento';
 
 type LinhaMes = Database['public']['Tables']['mes']['Row'];
 
@@ -15,18 +20,123 @@ function paraMes(linha: LinhaMes): Mes {
   };
 }
 
-export async function buscarMesAtual(userId: string): Promise<Mes | null> {
-  const { data, error } = await obterSupabase()
-    .from('mes')
-    .select()
-    .eq('user_id', userId)
+function consultarMeses(userId: string) {
+  return obterSupabase().from('mes').select().eq('user_id', userId);
+}
+
+function consultarMesesEmOrdem(userId: string) {
+  return consultarMeses(userId)
     .order('ano', { ascending: false })
-    .order('mes', { ascending: false })
+    .order('mes', { ascending: false });
+}
+
+export async function buscarMesAtual(userId: string): Promise<Mes | null> {
+  const { data, error } = await consultarMesesEmOrdem(userId)
     .limit(1)
     .maybeSingle();
 
   if (error) throw error;
   return data ? paraMes(data) : null;
+}
+
+export async function buscarMes(
+  userId: string,
+  id: string,
+): Promise<Mes | null> {
+  const { data, error } = await consultarMeses(userId)
+    .eq('id', id)
+    .maybeSingle();
+  if (error) throw error;
+  return data ? paraMes(data) : null;
+}
+
+const LINHAS_POR_PAGINA = 1000;
+
+async function listarPaginas<Linha>(
+  buscar: (
+    inicio: number,
+    fim: number,
+  ) => PromiseLike<
+    { data: Linha[]; error: null } | { data: null; error: unknown }
+  >,
+): Promise<Linha[]> {
+  const linhas: Linha[] = [];
+  for (let inicio = 0; ; inicio += LINHAS_POR_PAGINA) {
+    const { data, error } = await buscar(
+      inicio,
+      inicio + LINHAS_POR_PAGINA - 1,
+    );
+    if (!data) throw error;
+    linhas.push(...data);
+    if (data.length < LINHAS_POR_PAGINA) return linhas;
+  }
+}
+
+function agruparPorMes<Linha extends { mes_id: string }, Item>(
+  linhas: Linha[],
+  converter: (linha: Linha) => Item,
+) {
+  const porMes = new Map<string, Item[]>();
+  for (const linha of linhas) {
+    const itens = porMes.get(linha.mes_id) ?? [];
+    itens.push(converter(linha));
+    porMes.set(linha.mes_id, itens);
+  }
+  return porMes;
+}
+
+export async function listarMeses(
+  userId: string,
+): Promise<
+  (Mes & Pick<EntradaResumo, 'contasFixas' | 'assinaturas' | 'parcelas'>)[]
+> {
+  const supabase = obterSupabase();
+  const [meses, contas, assinaturas, parcelas] = await Promise.all([
+    listarPaginas((inicio, fim) =>
+      consultarMesesEmOrdem(userId).range(inicio, fim),
+    ),
+    listarPaginas((inicio, fim) =>
+      supabase
+        .from('conta_fixa')
+        .select('mes_id, valor_total_centavos, percentual_usuario, pessoa_id')
+        .eq('user_id', userId)
+        .order('id')
+        .range(inicio, fim),
+    ),
+    listarPaginas((inicio, fim) =>
+      supabase
+        .from('assinatura')
+        .select('mes_id, valor_centavos')
+        .eq('user_id', userId)
+        .order('id')
+        .range(inicio, fim),
+    ),
+    listarPaginas((inicio, fim) =>
+      supabase
+        .from('compra_parcelada')
+        .select('mes_id, valor_parcela_centavos')
+        .eq('user_id', userId)
+        .order('id')
+        .range(inicio, fim),
+    ),
+  ]);
+  const contasPorMes = agruparPorMes(contas, (linha) => ({
+    valorTotalCentavos: linha.valor_total_centavos,
+    percentualUsuario: linha.percentual_usuario,
+    pessoaId: linha.pessoa_id,
+  }));
+  const assinaturasPorMes = agruparPorMes(assinaturas, (linha) => ({
+    valorCentavos: linha.valor_centavos,
+  }));
+  const parcelasPorMes = agruparPorMes(parcelas, (linha) => ({
+    valorParcelaCentavos: linha.valor_parcela_centavos,
+  }));
+  return meses.map((linha) => ({
+    ...paraMes(linha),
+    contasFixas: contasPorMes.get(linha.id) ?? [],
+    assinaturas: assinaturasPorMes.get(linha.id) ?? [],
+    parcelas: parcelasPorMes.get(linha.id) ?? [],
+  }));
 }
 
 export async function criarMes(userId: string, novo: NovoMes): Promise<Mes> {

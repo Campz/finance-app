@@ -33,6 +33,20 @@ export default function Abas() {
         }}
       />
       <Tabs.Screen
+        name="historico"
+        options={{
+          title: 'Histórico',
+          tabBarAccessibilityLabel: 'Histórico',
+          tabBarIcon: ({ focused, size }) => (
+            <MaterialCommunityIcons
+              name="history"
+              color={focused ? cores.primaria : cores.textoSecundario}
+              size={size}
+            />
+          ),
+        }}
+      />
+      <Tabs.Screen
         name="pessoas"
         options={{
           title: 'Pessoas',

@@ -1,24 +1,33 @@
+import { useIsFocused } from 'expo-router';
 import { useEffect, useState } from 'react';
 
 import { Botao } from '@/components/Botao';
 import { Estado } from '@/components/Estado';
 import { Tela } from '@/components/Tela';
 import { buscarMesAtual } from '@/dados/mes';
-import { formatarMes } from '@/lib/datas';
 import type { Mes } from '@/orcamento';
 
 import { CriarPrimeiroMes } from './CriarPrimeiroMes';
-import { DetalhesMes } from './DetalhesMes';
+import { TelaMes } from './TelaMes';
 
 type Carga =
   { tipo: 'carregando' | 'erro' | 'vazio' } | { tipo: 'mes'; mes: Mes };
 
-export function MesAtual({ userId }: { userId: string }) {
+export function MesAtual({
+  userId,
+  iniciarCriacao,
+}: {
+  userId: string;
+  iniciarCriacao?: boolean;
+}) {
   const [carga, definirCarga] = useState<Carga>({ tipo: 'carregando' });
   const [tentativa, definirTentativa] = useState(0);
   const [criando, definirCriando] = useState(false);
 
+  const focada = useIsFocused();
+
   useEffect(() => {
+    if (!focada) return;
     let ativa = true;
     void buscarMesAtual(userId).then(
       (mes) => {
@@ -27,34 +36,25 @@ export function MesAtual({ userId }: { userId: string }) {
       (erro) => {
         if (!ativa) return;
         console.error('Falha ao buscar o Mês Atual', erro);
-        definirCarga({ tipo: 'erro' });
+        definirCarga((atual) =>
+          atual.tipo === 'mes' ? atual : { tipo: 'erro' },
+        );
       },
     );
-
     return () => {
       ativa = false;
     };
-  }, [userId, tentativa]);
+  }, [focada, userId, tentativa]);
 
   function mostrarMes(mes: Mes) {
     definirCarga({ tipo: 'mes', mes });
   }
 
   if (carga.tipo === 'mes') {
-    const { mes } = carga;
-    return (
-      <Tela titulo={formatarMes(mes.ano, mes.mes)} sobretitulo="Mês Atual">
-        <DetalhesMes
-          key={mes.id}
-          userId={userId}
-          mes={mes}
-          aoSalvar={mostrarMes}
-        />
-      </Tela>
-    );
+    return <TelaMes userId={userId} mes={carga.mes} aoSalvar={mostrarMes} />;
   }
 
-  if (carga.tipo === 'vazio' && criando) {
+  if (carga.tipo === 'vazio' && (criando || iniciarCriacao)) {
     return <CriarPrimeiroMes userId={userId} aoCriar={mostrarMes} />;
   }
 
