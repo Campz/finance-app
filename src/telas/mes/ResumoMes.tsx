@@ -3,19 +3,25 @@ import { StyleSheet, View } from 'react-native';
 
 import { Aviso } from '@/components/Aviso';
 import { Botao } from '@/components/Botao';
-import { Cartao } from '@/components/Cartao';
 import { Texto } from '@/components/Texto';
 import { useCores } from '@/components/tema';
 import { atualizarSalarioEPercentuais } from '@/dados/mes';
-import type { Mes, SalarioEPercentuais } from '@/orcamento';
+import {
+  calcularResumo,
+  type Assinatura,
+  type Mes,
+  type SalarioEPercentuais,
+} from '@/orcamento';
 
 import { CamposOrcamento, useRascunhoOrcamento } from './CamposOrcamento';
+import { CartaoResumo } from './CartaoResumo';
 import { LinhasResumo } from './LinhasResumo';
 
 type Props = {
   userId: string;
   mes: Mes;
   aoSalvar: (mes: Mes) => void;
+  assinaturas?: readonly Assinatura[];
 };
 
 const CAMPOS = [
@@ -29,6 +35,7 @@ function EdicaoResumo({
   mes,
   aoSalvar,
   aoConcluir,
+  assinaturas,
 }: Props & { aoConcluir: () => void }) {
   const rascunho = useRascunhoOrcamento({
     salarioCentavos: mes.salarioCentavos,
@@ -42,6 +49,7 @@ function EdicaoResumo({
   const salvo = useRef<Partial<SalarioEPercentuais>>(rascunho.valores);
   const fila = useRef(Promise.resolve(true));
   const cores = useCores();
+  const resumo = calcularResumo({ ...rascunho.valores, assinaturas });
   const temAlteracoes = CAMPOS.some(
     (campo) => rascunho.valores[campo] !== mes[campo],
   );
@@ -98,8 +106,8 @@ function EdicaoResumo({
   }
 
   return (
-    <Cartao
-      titulo="Resumo"
+    <CartaoResumo
+      resumo={resumo}
       acao={
         <Botao
           variante="texto"
@@ -143,8 +151,8 @@ function EdicaoResumo({
           borderBottomWidth: StyleSheet.hairlineWidth,
         }}
       />
-      <LinhasResumo valores={rascunho.valores} />
-    </Cartao>
+      <LinhasResumo valores={rascunho.valores} resumo={resumo} />
+    </CartaoResumo>
   );
 }
 
@@ -157,9 +165,14 @@ export function ResumoMes(props: Props) {
     );
   }
 
+  const resumo = calcularResumo({
+    ...props.mes,
+    assinaturas: props.assinaturas,
+  });
+
   return (
-    <Cartao
-      titulo="Resumo"
+    <CartaoResumo
+      resumo={resumo}
       acao={
         <Botao
           variante="texto"
@@ -168,7 +181,7 @@ export function ResumoMes(props: Props) {
         />
       }
     >
-      <LinhasResumo valores={props.mes} mostrarSalario />
-    </Cartao>
+      <LinhasResumo valores={props.mes} resumo={resumo} mostrarSalario />
+    </CartaoResumo>
   );
 }

@@ -1,16 +1,20 @@
 import { LinhaValor } from '@/components/LinhaValor';
 import { formatarPercentual } from '@/lib/dinheiro';
-import { calcularResumo, type SalarioEPercentuais } from '@/orcamento';
+import {
+  calcularResumo,
+  type Resumo,
+  type SalarioEPercentuais,
+} from '@/orcamento';
 
 export function LinhasResumo({
   valores,
+  resumo = calcularResumo(valores),
   mostrarSalario = false,
 }: {
   valores: SalarioEPercentuais;
+  resumo?: Resumo;
   mostrarSalario?: boolean;
 }) {
-  const resumo = calcularResumo(valores);
-
   return (
     <>
       <LinhaValor
