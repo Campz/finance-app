@@ -1,12 +1,12 @@
 import { LinhaValor } from '@/components/LinhaValor';
 import { formatarPercentual } from '@/lib/dinheiro';
-import { calcularResumo, type SalarioEPercentuais } from '@/orcamento';
+import { calcularResumo, type EntradaResumo } from '@/orcamento';
 
 export function LinhasResumo({
   valores,
   mostrarSalario = false,
 }: {
-  valores: SalarioEPercentuais;
+  valores: EntradaResumo;
   mostrarSalario?: boolean;
 }) {
   const resumo = calcularResumo(valores);
@@ -22,6 +22,13 @@ export function LinhasResumo({
       />
       {mostrarSalario && (
         <LinhaValor rotulo="Salário" centavos={valores.salarioCentavos} />
+      )}
+      {valores.contasFixas && (
+        <LinhaValor
+          rotulo="Contas Fixas"
+          detalhe="sua parte"
+          centavos={resumo.contasFixasCentavos}
+        />
       )}
       <LinhaValor
         rotulo="Teto do Cartão"
