@@ -5,6 +5,10 @@ export default function Layout() {
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Screen name="assinatura" options={{ presentation: 'modal' }} />
       <Stack.Screen
+        name="conta-fixa/[mesId]"
+        options={{ presentation: 'modal' }}
+      />
+      <Stack.Screen
         name="compra-parcelada"
         options={{ presentation: 'modal' }}
       />

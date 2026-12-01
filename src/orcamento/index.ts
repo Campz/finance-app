@@ -30,7 +30,21 @@ export {
   VALOR_MAXIMO_PARCELA_CENTAVOS,
 } from './comprasParceladas';
 
+export type ContaFixa = {
+  id: string;
+  nome: string;
+  valorTotalCentavos: number;
+  percentualUsuario: number;
+  pessoaId: string | null;
+  paga: boolean;
+  ordem: number;
+};
+
 export type EntradaResumo = SalarioEPercentuais & {
+  contasFixas?: readonly Pick<
+    ContaFixa,
+    'valorTotalCentavos' | 'percentualUsuario'
+  >[];
   assinaturas?: readonly Pick<DadosAssinatura, 'valorCentavos'>[];
   parcelas?: readonly { valorParcelaCentavos: number }[];
 };
@@ -38,6 +52,7 @@ export type EntradaResumo = SalarioEPercentuais & {
 export type Resumo = {
   dizimoCentavos: number;
   tetoCartaoCentavos: number;
+  contasFixasCentavos: number;
   gastoCartaoCentavos: number;
   percentualTetoUtilizado: number | null;
   investimentoCentavos: number;
@@ -48,6 +63,7 @@ export type Resumo = {
 export const PERCENTUAL_DIZIMO_PADRAO = 5;
 export const PERCENTUAL_INVESTIMENTO_PADRAO = 35;
 export const SALARIO_MAXIMO_CENTAVOS = 2_147_483_647;
+export const CONTA_FIXA_MAXIMA_CENTAVOS = 2_147_483_647;
 
 /** A escala de duas casas do percentual permite multiplicar só inteiros. */
 function aplicarPercentual(centavos: number, percentual: number): number {
@@ -59,6 +75,7 @@ export function calcularResumo({
   salarioCentavos,
   percentualDizimo,
   percentualInvestimento,
+  contasFixas = [],
   assinaturas = [],
   parcelas = [],
 }: EntradaResumo): Resumo {
@@ -71,9 +88,17 @@ export function calcularResumo({
     totalAssinaturas(assinaturas) + totalParcelasCentavos(parcelas);
   const investimentoCentavos = tetoCartaoCentavos - gastoCartaoCentavos;
 
+  const contasFixasCentavos = contasFixas.reduce(
+    (total, conta) =>
+      total +
+      aplicarPercentual(conta.valorTotalCentavos, conta.percentualUsuario),
+    0,
+  );
+
   return {
     dizimoCentavos,
     tetoCartaoCentavos,
+    contasFixasCentavos,
     gastoCartaoCentavos,
     percentualTetoUtilizado:
       tetoCartaoCentavos === 0
@@ -81,6 +106,10 @@ export function calcularResumo({
         : (gastoCartaoCentavos / tetoCartaoCentavos) * 100,
     investimentoCentavos,
     tetoEstourado: investimentoCentavos < 0,
-    disponivelCentavos: salarioCentavos - tetoCartaoCentavos - dizimoCentavos,
+    disponivelCentavos:
+      salarioCentavos -
+      contasFixasCentavos -
+      tetoCartaoCentavos -
+      dizimoCentavos,
   };
 }

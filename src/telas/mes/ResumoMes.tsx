@@ -8,8 +8,7 @@ import { useCores } from '@/components/tema';
 import { atualizarSalarioEPercentuais } from '@/dados/mes';
 import {
   calcularResumo,
-  type Assinatura,
-  type CompraParcelada,
+  type EntradaResumo,
   type Mes,
   type SalarioEPercentuais,
 } from '@/orcamento';
@@ -21,9 +20,10 @@ import { LinhasResumo } from './LinhasResumo';
 type Props = {
   userId: string;
   mes: Mes;
+  contasFixas?: EntradaResumo['contasFixas'];
   aoSalvar: (mes: Mes) => void;
-  assinaturas?: readonly Assinatura[];
-  parcelas?: readonly CompraParcelada[];
+  assinaturas?: EntradaResumo['assinaturas'];
+  parcelas?: EntradaResumo['parcelas'];
 };
 
 const CAMPOS = [
@@ -35,6 +35,7 @@ const CAMPOS = [
 function EdicaoResumo({
   userId,
   mes,
+  contasFixas,
   aoSalvar,
   aoConcluir,
   assinaturas,
@@ -52,7 +53,8 @@ function EdicaoResumo({
   const salvo = useRef<Partial<SalarioEPercentuais>>(rascunho.valores);
   const fila = useRef(Promise.resolve(true));
   const cores = useCores();
-  const resumo = calcularResumo({ ...rascunho.valores, assinaturas, parcelas });
+  const valores = { ...rascunho.valores, contasFixas, assinaturas, parcelas };
+  const resumo = calcularResumo(valores);
   const temAlteracoes = CAMPOS.some(
     (campo) => rascunho.valores[campo] !== mes[campo],
   );
@@ -154,7 +156,7 @@ function EdicaoResumo({
           borderBottomWidth: StyleSheet.hairlineWidth,
         }}
       />
-      <LinhasResumo valores={rascunho.valores} resumo={resumo} />
+      <LinhasResumo valores={valores} resumo={resumo} />
     </CartaoResumo>
   );
 }
@@ -168,11 +170,13 @@ export function ResumoMes(props: Props) {
     );
   }
 
-  const resumo = calcularResumo({
+  const valores = {
     ...props.mes,
+    contasFixas: props.contasFixas,
     assinaturas: props.assinaturas,
     parcelas: props.parcelas,
-  });
+  };
+  const resumo = calcularResumo(valores);
 
   return (
     <CartaoResumo
@@ -185,7 +189,7 @@ export function ResumoMes(props: Props) {
         />
       }
     >
-      <LinhasResumo valores={props.mes} resumo={resumo} mostrarSalario />
+      <LinhasResumo valores={valores} resumo={resumo} mostrarSalario />
     </CartaoResumo>
   );
 }

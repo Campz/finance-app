@@ -149,11 +149,19 @@ describe('calcularResumo com Assinaturas e Parcelas', () => {
     expect(Number.isInteger(resumo.investimentoCentavos)).toBe(true);
   });
 
-  it('reproduz o caso real: Salário de R$ 3.492,00, 35% de Investimento e cinco Assinaturas e cinco Parcelas', () => {
+  it('reproduz o resumo completo da planilha com Contas Fixas, Assinaturas e Parcelas', () => {
     const resumo = calcularResumo({
       salarioCentavos: 349200,
       percentualDizimo: 5,
       percentualInvestimento: 35,
+      contasFixas: [
+        { valorTotalCentavos: 0, percentualUsuario: 100 },
+        { valorTotalCentavos: 4290, percentualUsuario: 100 },
+        { valorTotalCentavos: 120000, percentualUsuario: 50 },
+        { valorTotalCentavos: 5000, percentualUsuario: 50 },
+        { valorTotalCentavos: 17710, percentualUsuario: 50 },
+        { valorTotalCentavos: 10360, percentualUsuario: 50 },
+      ],
       assinaturas: [2590, 1000, 700, 400, 10754].map((valorCentavos) => ({
         valorCentavos,
       })),
@@ -162,11 +170,15 @@ describe('calcularResumo com Assinaturas e Parcelas', () => {
       })),
     });
 
-    expect(resumo).toMatchObject({
-      gastoCartaoCentavos: 36677,
+    expect(resumo).toEqual({
+      dizimoCentavos: 17460,
       tetoCartaoCentavos: 122220,
+      contasFixasCentavos: 80825,
+      gastoCartaoCentavos: 36677,
+      percentualTetoUtilizado: (36677 / 122220) * 100,
       investimentoCentavos: 85543,
       tetoEstourado: false,
+      disponivelCentavos: 128695,
     });
   });
 
