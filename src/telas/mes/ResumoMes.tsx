@@ -9,6 +9,7 @@ import { atualizarSalarioEPercentuais } from '@/dados/mes';
 import {
   calcularResumo,
   type Assinatura,
+  type CompraParcelada,
   type Mes,
   type SalarioEPercentuais,
 } from '@/orcamento';
@@ -22,6 +23,7 @@ type Props = {
   mes: Mes;
   aoSalvar: (mes: Mes) => void;
   assinaturas?: readonly Assinatura[];
+  parcelas?: readonly CompraParcelada[];
 };
 
 const CAMPOS = [
@@ -36,6 +38,7 @@ function EdicaoResumo({
   aoSalvar,
   aoConcluir,
   assinaturas,
+  parcelas,
 }: Props & { aoConcluir: () => void }) {
   const rascunho = useRascunhoOrcamento({
     salarioCentavos: mes.salarioCentavos,
@@ -49,7 +52,7 @@ function EdicaoResumo({
   const salvo = useRef<Partial<SalarioEPercentuais>>(rascunho.valores);
   const fila = useRef(Promise.resolve(true));
   const cores = useCores();
-  const resumo = calcularResumo({ ...rascunho.valores, assinaturas });
+  const resumo = calcularResumo({ ...rascunho.valores, assinaturas, parcelas });
   const temAlteracoes = CAMPOS.some(
     (campo) => rascunho.valores[campo] !== mes[campo],
   );
@@ -168,6 +171,7 @@ export function ResumoMes(props: Props) {
   const resumo = calcularResumo({
     ...props.mes,
     assinaturas: props.assinaturas,
+    parcelas: props.parcelas,
   });
 
   return (

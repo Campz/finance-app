@@ -1,13 +1,11 @@
-import { useIsFocused } from 'expo-router';
-import { useEffect, useState } from 'react';
-
 import { Botao } from '@/components/Botao';
 import { Estado } from '@/components/Estado';
-import { listarAssinaturas } from '@/dados/assinaturas';
-import type { Assinatura, Mes } from '@/orcamento';
+import type { Mes } from '@/orcamento';
 
 import { ListaAssinaturas } from './ListaAssinaturas';
+import { ListaComprasParceladas } from './ListaComprasParceladas';
 import { ResumoMes } from './ResumoMes';
+import { useItensCartaoMes } from './useItensCartaoMes';
 
 type Props = {
   userId: string;
@@ -16,31 +14,8 @@ type Props = {
 };
 
 export function DetalhesMes({ userId, mes, aoSalvar }: Props) {
-  const [assinaturas, definirAssinaturas] = useState<Assinatura[]>();
-  const [erro, definirErro] = useState(false);
-  const [tentativa, definirTentativa] = useState(0);
-  const focado = useIsFocused();
   const mesId = mes.id;
-
-  useEffect(() => {
-    if (!focado) return;
-    let ativa = true;
-    void listarAssinaturas(userId, mesId).then(
-      (lista) => {
-        if (!ativa) return;
-        definirAssinaturas(lista);
-        definirErro(false);
-      },
-      (falha) => {
-        if (!ativa) return;
-        console.error('Falha ao carregar Assinaturas', falha);
-        definirErro(true);
-      },
-    );
-    return () => {
-      ativa = false;
-    };
-  }, [focado, mesId, tentativa, userId]);
+  const { itens, erro, tentarNovamente } = useItensCartaoMes(userId, mesId);
 
   const erroDeCarga = erro && (
     <Estado
@@ -48,17 +23,11 @@ export function DetalhesMes({ userId, mes, aoSalvar }: Props) {
       titulo="Não foi possível carregar"
       mensagem="Confira a conexão e tente de novo."
     >
-      <Botao
-        titulo="Tentar de novo"
-        aoPressionar={() => {
-          definirErro(false);
-          definirTentativa((atual) => atual + 1);
-        }}
-      />
+      <Botao titulo="Tentar de novo" aoPressionar={tentarNovamente} />
     </Estado>
   );
 
-  if (!assinaturas) {
+  if (!itens) {
     return erro ? (
       erroDeCarga
     ) : (
@@ -72,10 +41,12 @@ export function DetalhesMes({ userId, mes, aoSalvar }: Props) {
         userId={userId}
         mes={mes}
         aoSalvar={aoSalvar}
-        assinaturas={assinaturas}
+        assinaturas={itens.assinaturas}
+        parcelas={itens.parcelas}
       />
       {erroDeCarga}
-      <ListaAssinaturas mesId={mesId} assinaturas={assinaturas} />
+      <ListaAssinaturas mesId={mesId} assinaturas={itens.assinaturas} />
+      <ListaComprasParceladas mesId={mesId} parcelas={itens.parcelas} />
     </>
   );
 }
