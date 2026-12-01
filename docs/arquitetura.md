@@ -39,7 +39,7 @@ supabase/               config.jsonc e migrations (seção 6)
 ```
 
 - Acesso a dados: telas não chamam `supabase.from(...)` direto; cada área tem um arquivo de repositório em `src/dados/` (a partir da #4) que converte linhas do banco nos tipos de `orcamento`.
-- UI: texto em pt-BR escrito direto no código (sem lib de i18n). Valores em centavos; formatação `R$ 1.234,56` via `Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })` num único helper em `src/lib/`.
+- UI: linguagem visual, tokens e componentes em [`docs/ui.md`](ui.md). Texto em pt-BR escrito direto no código (sem lib de i18n). Valores em centavos; formatação `R$ 1.234,56` via `Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })` num único helper em `src/lib/` (`formatarBRL` em `src/lib/dinheiro.ts`).
 
 ## 2. Módulo `orcamento` e nomes
 

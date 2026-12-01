@@ -36,7 +36,16 @@ No painel do Supabase, escolha **New project** e selecione **South America (São
 3. Rode `npx expo start --web` e abra `http://localhost:8081`. Mantenha a porta 8081 livre antes de iniciar e use esse endereço no navegador.
 4. Clique em **Entrar com Google** e use o e-mail autorizado na etapa 2. Confira **Nenhum Mês ainda**, clique em **Sair** e confirme que a tela de login volta.
 
-Se for usar os comandos de migrations mais adiante, rode `npx supabase login` e `npx supabase link --project-ref <ref>`.
+Para habilitar a criação do primeiro Mês, revise os arquivos em
+`supabase/migrations/` e aplique as migrations ao seu projeto antes de testar
+o orçamento. Na raiz do repositório, substitua `<ref>` pelo identificador da
+etapa 1 e rode:
+
+```sh
+npx supabase login
+npx supabase link --project-ref <ref>
+npm run db:push
+```
 
 ## 5. Gerar e instalar o development build no Android
 

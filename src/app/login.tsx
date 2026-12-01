@@ -1,9 +1,12 @@
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Button, Text } from 'react-native';
 
 import { entrarComGoogle } from '@/auth/entrarComGoogle';
-import { Painel } from '@/components/Painel';
+import { Aviso } from '@/components/Aviso';
+import { Botao } from '@/components/Botao';
+import { Cartao } from '@/components/Cartao';
+import { Tela } from '@/components/Tela';
+import { Texto } from '@/components/Texto';
 
 export default function Login() {
   const { falha } = useLocalSearchParams<{ falha?: string }>();
@@ -23,18 +26,29 @@ export default function Login() {
   }
 
   return (
-    <Painel titulo="Controle de Gastos">
-      <Button
-        color="#17634b"
-        title={entrando ? 'Entrando…' : 'Entrar com Google'}
-        disabled={entrando}
-        onPress={entrar}
-      />
-      {erro && (
-        <Text accessibilityRole="alert">
-          Não foi possível entrar. Tente novamente.
-        </Text>
-      )}
-    </Painel>
+    <Tela centralizada>
+      <Cartao>
+        <Texto variante="titulo" accessibilityRole="header">
+          Controle de Gastos
+        </Texto>
+        <Texto tom="secundario">
+          Planeje o Salário do mês: contas, cartão, investimento e o que sobra
+          livre.
+        </Texto>
+        {erro && (
+          <Aviso
+            tom="perigo"
+            titulo="Não foi possível entrar"
+            mensagem="Tente novamente."
+          />
+        )}
+        <Botao
+          titulo={entrando ? 'Entrando…' : 'Entrar com Google'}
+          carregando={entrando}
+          expandido
+          aoPressionar={entrar}
+        />
+      </Cartao>
+    </Tela>
   );
 }
