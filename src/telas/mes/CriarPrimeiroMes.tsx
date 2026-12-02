@@ -1,12 +1,13 @@
 import { useRef, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Aviso } from '@/components/Aviso';
 import { Botao } from '@/components/Botao';
 import { Cartao } from '@/components/Cartao';
 import { Tela } from '@/components/Tela';
 import { Texto } from '@/components/Texto';
-import { espaco } from '@/components/tema';
+import { Icone } from '@/components/Icone';
+import { ALVO_TOQUE, espaco, raio, useCores } from '@/components/tema';
 import { criarMes } from '@/dados/mes';
 import { formatarMes } from '@/lib/datas';
 import {
@@ -71,35 +72,40 @@ export function CriarPrimeiroMes({ userId, aoCriar }: Props) {
         />
       }
     >
-      <Cartao titulo="Mês">
+      <Cartao
+        titulo="Mês"
+        icone={{ nome: 'calendar-month', categoria: 'primaria' }}
+      >
         <View style={estilos.seletor}>
-          <Botao
-            variante="texto"
-            titulo="‹"
-            accessibilityLabel="Mês anterior"
+          <BotaoSeta
+            direcao="anterior"
             desabilitado={criando || indiceMes === 12}
             aoPressionar={() => definirIndiceMes((atual) => atual - 1)}
           />
           <Texto
-            variante="corpoForte"
+            variante="secao"
             accessibilityLiveRegion="polite"
             style={estilos.data}
           >
             {formatarMes(ano, mes)}
           </Texto>
-          <Botao
-            variante="texto"
-            titulo="›"
-            accessibilityLabel="Próximo mês"
+          <BotaoSeta
+            direcao="proximo"
             desabilitado={criando || indiceMes === 119999}
             aoPressionar={() => definirIndiceMes((atual) => atual + 1)}
           />
         </View>
       </Cartao>
-      <Cartao titulo="Salário e percentuais">
+      <Cartao
+        titulo="Salário e percentuais"
+        icone={{ nome: 'cash-multiple', categoria: 'primaria' }}
+      >
         <CamposOrcamento rascunho={rascunho} criacao bloqueado={criando} />
       </Cartao>
-      <Cartao titulo="Prévia">
+      <Cartao
+        titulo="Prévia"
+        icone={{ nome: 'eye-outline', categoria: 'cartao' }}
+      >
         <LinhasResumo valores={rascunho.valores} />
       </Cartao>
       {erro && (
@@ -113,7 +119,54 @@ export function CriarPrimeiroMes({ userId, aoCriar }: Props) {
   );
 }
 
+/** Seta de 48 dp do seletor de mês (sem lib de calendário). */
+function BotaoSeta({
+  direcao,
+  desabilitado,
+  aoPressionar,
+}: {
+  direcao: 'anterior' | 'proximo';
+  desabilitado: boolean;
+  aoPressionar: () => void;
+}) {
+  const cores = useCores();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={
+        direcao === 'anterior' ? 'Mês anterior' : 'Próximo mês'
+      }
+      accessibilityState={{ disabled: desabilitado }}
+      disabled={desabilitado}
+      onPress={aoPressionar}
+      style={({ pressed }) => [
+        estilos.seta,
+        {
+          backgroundColor: pressed
+            ? cores.superficieAlternativa
+            : cores.superficieElevada,
+        },
+        desabilitado && estilos.inativa,
+      ]}
+    >
+      <Icone
+        nome={direcao === 'anterior' ? 'chevron-left' : 'chevron-right'}
+        cor={cores.primaria}
+        tamanho={28}
+      />
+    </Pressable>
+  );
+}
+
 const estilos = StyleSheet.create({
   seletor: { flexDirection: 'row', alignItems: 'center', gap: espaco.xs },
   data: { flex: 1, textAlign: 'center' },
+  seta: {
+    width: ALVO_TOQUE,
+    height: ALVO_TOQUE,
+    borderRadius: raio.pilula,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  inativa: { opacity: 0.4 },
 });

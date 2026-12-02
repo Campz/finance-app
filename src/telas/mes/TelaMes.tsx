@@ -11,6 +11,8 @@ type Props = {
   aoSalvar: (mes: Mes) => void;
   anterior?: boolean;
   aoMudarMesAtual?: (mes: Mes | null) => void;
+  /** Mês aberto pelo Histórico: botão de voltar acima do título. */
+  aoVoltar?: () => void;
 };
 
 export function TelaMes({
@@ -19,11 +21,13 @@ export function TelaMes({
   aoSalvar,
   anterior,
   aoMudarMesAtual,
+  aoVoltar,
 }: Props) {
   return (
     <Tela
       titulo={formatarMes(mes.ano, mes.mes)}
       sobretitulo={anterior ? 'Mês anterior' : 'Mês Atual'}
+      voltar={aoVoltar && { titulo: 'Histórico', aoPressionar: aoVoltar }}
     >
       {anterior && (
         <Aviso tom="atencao" titulo="Alterações aqui não mudam outros Meses." />

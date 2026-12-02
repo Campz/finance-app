@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 
 import { Botao } from '@/components/Botao';
@@ -38,6 +39,11 @@ export function MesDoHistorico({ userId, id }: { userId: string; id: string }) {
     };
   }, [userId, id, tentativa]);
 
+  function voltar() {
+    if (router.canGoBack()) router.back();
+    else router.replace('/historico');
+  }
+
   if (carga.tipo === 'mes') {
     return (
       <TelaMes
@@ -45,12 +51,13 @@ export function MesDoHistorico({ userId, id }: { userId: string; id: string }) {
         mes={carga.mes}
         anterior={carga.anterior}
         aoSalvar={(mes) => definirCarga({ ...carga, mes })}
+        aoVoltar={voltar}
       />
     );
   }
 
   return (
-    <Tela centralizada>
+    <Tela centralizada voltar={{ titulo: 'Histórico', aoPressionar: voltar }}>
       {carga.tipo === 'carregando' && (
         <Estado tipo="carregando" titulo="Carregando…" />
       )}
@@ -58,6 +65,7 @@ export function MesDoHistorico({ userId, id }: { userId: string; id: string }) {
         <Estado
           tipo="vazio"
           titulo="Mês indisponível"
+          icone="calendar-remove-outline"
           mensagem="Volte ao Histórico para ver seus Meses."
         />
       )}

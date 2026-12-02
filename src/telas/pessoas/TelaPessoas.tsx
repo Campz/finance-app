@@ -9,16 +9,9 @@ import { Cartao } from '@/components/Cartao';
 import { Estado } from '@/components/Estado';
 import { Tela } from '@/components/Tela';
 import { Texto } from '@/components/Texto';
+import { Avatar } from '@/components/Avatar';
 import { Icone, IconeCirculo } from '@/components/Icone';
-import {
-  ALVO_TOQUE,
-  categoriaDoNome,
-  coresCategoria,
-  espaco,
-  ICONE_LISTA,
-  raio,
-  useCores,
-} from '@/components/tema';
+import { ALVO_TOQUE, espaco, raio, useCores } from '@/components/tema';
 import { listarPessoas } from '@/dados/pessoas';
 import type { Pessoa } from '@/orcamento';
 
@@ -158,20 +151,6 @@ export function TelaPessoas({
   );
 }
 
-function Avatar({ nome }: { nome: string }) {
-  const { cor, fundo } = coresCategoria[categoriaDoNome(nome)];
-  return (
-    <View
-      style={[estilos.avatar, { backgroundColor: fundo }]}
-      accessible={false}
-    >
-      <Texto variante="corpoForte" style={{ color: cor }}>
-        {nome.trim().charAt(0).toUpperCase()}
-      </Texto>
-    </View>
-  );
-}
-
 const estilos = StyleSheet.create({
   linha: {
     minHeight: ALVO_TOQUE + 8,
@@ -189,11 +168,4 @@ const estilos = StyleSheet.create({
     minHeight: ALVO_TOQUE,
   },
   nome: { flex: 1, minWidth: 0 },
-  avatar: {
-    width: ICONE_LISTA,
-    height: ICONE_LISTA,
-    borderRadius: raio.pilula,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
 });

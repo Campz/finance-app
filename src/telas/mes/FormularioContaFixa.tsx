@@ -1,5 +1,6 @@
 import { router, usePreventRemove } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
 
 import { Aviso } from '@/components/Aviso';
 import { Botao } from '@/components/Botao';
@@ -8,6 +9,14 @@ import { CampoPercentual } from '@/components/CampoPercentual';
 import { Cartao } from '@/components/Cartao';
 import { Estado } from '@/components/Estado';
 import { MolduraCampo } from '@/components/MolduraCampo';
+import {
+  BotaoRemover,
+  ConfirmacaoRemocao,
+  RodapeSalvar,
+} from '@/components/RodapeFormulario';
+import { Texto } from '@/components/Texto';
+import { ValorBRL } from '@/components/ValorBRL';
+import { espaco, raio, useCores } from '@/components/tema';
 import { Tela } from '@/components/Tela';
 import {
   atualizarContaFixa,
@@ -17,6 +26,7 @@ import {
 } from '@/dados/contaFixa';
 import { listarPessoas } from '@/dados/pessoas';
 import {
+  calcularPartesContaFixa,
   CONTA_FIXA_MAXIMA_CENTAVOS,
   PERCENTUAL_CONTA_DIVIDIDA_PADRAO,
   type ContaFixa,
@@ -61,6 +71,13 @@ function CamposContaFixa({
   const valorValido = valorTotalCentavos <= CONTA_FIXA_MAXIMA_CENTAVOS;
   const podeSalvar =
     nomeValido && valorValido && (!pessoaId || percentualValido);
+
+  const cores = useCores();
+  const pessoa = pessoas.find(({ id }) => id === pessoaId);
+  const partes = calcularPartesContaFixa({
+    valorTotalCentavos,
+    percentualUsuario,
+  });
 
   function selecionarPessoa(id: string | null) {
     definirPessoaId(id);
@@ -121,41 +138,24 @@ function CamposContaFixa({
       titulo={conta ? `Editar ${conta.nome}` : 'Nova Conta Fixa'}
       rodape={
         confirmando && conta ? (
-          <Aviso tom="perigo" titulo={`Remover ${conta.nome} deste Mês?`}>
-            <Botao
-              titulo="Cancelar"
-              variante="secundario"
-              desabilitado={ocupado}
-              aoPressionar={cancelarConfirmacao}
-            />
-            <Botao
-              titulo="Remover"
-              variante="perigo"
-              carregando={ocupado}
-              aoPressionar={() =>
-                void executar(
-                  () => removerContaFixa(userId, mesId, conta.id),
-                  'Não foi possível remover',
-                )
-              }
-            />
-          </Aviso>
+          <ConfirmacaoRemocao
+            pergunta={`Remover ${conta.nome} deste Mês?`}
+            ocupado={ocupado}
+            aoCancelar={cancelarConfirmacao}
+            aoRemover={() =>
+              void executar(
+                () => removerContaFixa(userId, mesId, conta.id),
+                'Não foi possível remover',
+              )
+            }
+          />
         ) : (
-          <>
-            <Botao
-              titulo="Salvar"
-              expandido
-              carregando={ocupado}
-              desabilitado={!podeSalvar}
-              aoPressionar={salvar}
-            />
-            <Botao
-              titulo="Cancelar"
-              variante="texto"
-              desabilitado={ocupado}
-              aoPressionar={fecharFormulario}
-            />
-          </>
+          <RodapeSalvar
+            aoSalvar={salvar}
+            aoCancelar={fecharFormulario}
+            carregando={ocupado}
+            desabilitado={!podeSalvar}
+          />
         )
       }
     >
@@ -189,6 +189,20 @@ function CamposContaFixa({
             editable={!ocupado && !confirmando}
           />
         )}
+        {pessoa && percentualValido && (
+          <View
+            style={[
+              estilos.partes,
+              { backgroundColor: cores.superficieElevada },
+            ]}
+          >
+            <Parte rotulo="Sua parte" centavos={partes.parteUsuarioCentavos} />
+            <Parte
+              rotulo={`Parte de ${pessoa.nome}`}
+              centavos={partes.partePessoaCentavos}
+            />
+          </View>
+        )}
       </Cartao>
       {erro && (
         <Aviso
@@ -198,9 +212,7 @@ function CamposContaFixa({
         />
       )}
       {conta && !confirmando && (
-        <Botao
-          variante="texto"
-          titulo="Remover"
+        <BotaoRemover
           desabilitado={ocupado}
           aoPressionar={() => {
             definirErro(undefined);
@@ -280,3 +292,24 @@ export function FormularioContaFixa({
 
   return <CamposContaFixa userId={userId} mesId={mesId} {...dados} />;
 }
+
+function Parte({ rotulo, centavos }: { rotulo: string; centavos: number }) {
+  return (
+    <View style={estilos.parte}>
+      <Texto variante="legenda" tom="secundario">
+        {rotulo}
+      </Texto>
+      <ValorBRL centavos={centavos} />
+    </View>
+  );
+}
+
+const estilos = StyleSheet.create({
+  partes: {
+    flexDirection: 'row',
+    gap: espaco.sm,
+    padding: espaco.sm,
+    borderRadius: raio.bloco,
+  },
+  parte: { flex: 1, minWidth: 0 },
+});

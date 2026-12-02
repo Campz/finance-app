@@ -8,6 +8,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Botao } from './Botao';
 import { IconeCirculo, type NomeIcone } from './Icone';
 import { Texto } from './Texto';
 import {
@@ -23,6 +24,8 @@ type Props = PropsWithChildren<{
   titulo?: string;
   /** Linha pequena acima do título (ex.: "Mês Atual"). */
   sobretitulo?: string;
+  /** Botão de voltar acima do título (Mês aberto pelo Histórico). */
+  voltar?: { titulo: string; aoPressionar: () => void };
   /** Ícone em círculo ao lado do título (formulários de item). */
   icone?: { nome: NomeIcone; categoria: Categoria };
   /** Centraliza o conteúdo na vertical (login, estados vazios). */
@@ -36,6 +39,7 @@ export function Tela({
   titulo,
   sobretitulo,
   icone,
+  voltar,
   centralizada,
   rodape,
   children,
@@ -59,6 +63,17 @@ export function Tela({
           keyboardShouldPersistTaps="handled"
         >
           <View style={estilos.coluna}>
+            {voltar && (
+              <View style={estilos.voltar}>
+                <Botao
+                  variante="texto"
+                  icone="chevron-left"
+                  titulo={voltar.titulo}
+                  accessibilityLabel={`Voltar para ${voltar.titulo}`}
+                  aoPressionar={voltar.aoPressionar}
+                />
+              </View>
+            )}
             {(titulo || sobretitulo) && (
               <View style={estilos.cabecalho}>
                 {icone && (
@@ -121,6 +136,7 @@ const estilos = StyleSheet.create({
     paddingTop: espaco.xs,
   },
   titulos: { flex: 1, gap: espaco.xxs },
+  voltar: { marginLeft: -espaco.sm, marginBottom: -espaco.sm },
   coluna: { width: '100%', maxWidth: LARGURA_MAXIMA, gap: espaco.md },
   rodape: {
     alignItems: 'center',
