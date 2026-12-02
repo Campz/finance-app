@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { Aviso } from '@/components/Aviso';
 import { Botao } from '@/components/Botao';
@@ -14,7 +14,7 @@ import { formatarBRL } from '@/lib/dinheiro';
 import { calcularPartesContaFixa, type ContaFixa } from '@/orcamento';
 
 import type { AcertoComPessoa } from './DestaquesAcerto';
-import { ListaReordenavel } from './ListaReordenavel';
+import { LARGURA_ALCA, ListaReordenavel } from './ListaReordenavel';
 import type { useContasFixas } from './useContasFixas';
 
 /** Check circular à direita: vazio quando não paga, menta com visto paga. */
@@ -63,25 +63,27 @@ function CaixaPaga({
 function LinhaConta({
   conta,
   nomesPessoas,
+  comAlca,
   bloqueada,
   aoEditar,
   aoAlternar,
 }: {
   conta: ContaFixa;
   nomesPessoas: ReadonlyMap<string, string>;
+  comAlca: boolean;
   bloqueada: boolean;
   aoEditar: () => void;
   aoAlternar: () => void;
 }) {
   const cores = useCores();
-  const { curto, falado } = detalharConta(conta, nomesPessoas);
+  const detalhe = detalharConta(conta, nomesPessoas);
   const valor = formatarBRL(conta.valorTotalCentavos);
 
   return (
     <View>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={[conta.nome, falado, valor]
+        accessibilityLabel={[conta.nome, detalhe.falado, valor]
           .filter(Boolean)
           .join(', ')}
         accessibilityHint={`Editar ${conta.nome}`}
@@ -100,10 +102,8 @@ function LinhaConta({
             </Texto>
             <ValorBRL centavos={conta.valorTotalCentavos} />
           </View>
-          {curto && (
-            <Texto variante="legenda" tom="secundario">
-              {curto}
-            </Texto>
+          {detalhe.curto && (
+            <DetalheConta detalhe={detalhe} comAlca={comAlca} />
           )}
         </View>
       </Pressable>
@@ -114,6 +114,59 @@ function LinhaConta({
     </View>
   );
 }
+
+/**
+ * Linha de detalhe abaixo do nome e do valor. A alça de arrasto só ocupa o
+ * topo da linha, então o detalhe avança por baixo dela e usa a largura toda
+ * do item. Na Conta Dividida fica numa linha só: os valores aparecem sempre e,
+ * se faltar espaço, o nome da Pessoa termina em reticências. Com fonte
+ * ampliada, o texto corrido quebra linha normalmente.
+ */
+function DetalheConta({
+  detalhe,
+  comAlca,
+}: {
+  detalhe: DetalhesConta;
+  comAlca: boolean;
+}) {
+  const { fontScale } = useWindowDimensions();
+  const estender = comAlca && { marginRight: -LARGURA_ALCA };
+  const { divisao } = detalhe;
+
+  if (!divisao || fontScale > FONTE_LINHA_UNICA) {
+    return (
+      <Texto variante="legenda" tom="secundario" style={estender}>
+        {detalhe.curto}
+      </Texto>
+    );
+  }
+
+  return (
+    <View style={[estilos.detalhe, estender]}>
+      <Texto variante="legenda" tom="secundario" style={estilos.fixo}>
+        {`Sua parte ${divisao.suaParte}`}
+      </Texto>
+      <Texto variante="legenda" tom="secundario" style={estilos.fixo}>
+        ·
+      </Texto>
+      <Texto
+        variante="legenda"
+        tom="secundario"
+        numberOfLines={1}
+        style={estilos.nomePessoa}
+      >
+        {divisao.nome}
+      </Texto>
+      <Texto variante="legenda" tom="secundario" style={estilos.fixo}>
+        {divisao.partePessoa}
+        {divisao.pausada ? ' · Pausada' : ''}
+      </Texto>
+    </View>
+  );
+}
+
+/** Acima desta escala de fonte, o detalhe volta a ser texto corrido. */
+const FONTE_LINHA_UNICA = 1.15;
 
 export function ContasFixas({
   mesId,
@@ -184,10 +237,11 @@ export function ContasFixas({
           reordenacao={lista.reordenacao}
           bloqueada={lista.carregando || lista.erroCarga}
           aoArrastar={aoArrastar}
-          renderizar={(conta) => (
+          renderizar={(conta, comAlca) => (
             <LinhaConta
               conta={conta}
               nomesPessoas={nomesPessoas}
+              comAlca={comAlca}
               bloqueada={bloqueada}
               aoEditar={() => abrirFormulario(conta.id)}
               aoAlternar={() => void lista.alternarPagamento(conta)}
@@ -226,7 +280,7 @@ export function ContasFixas({
 function detalharConta(
   conta: ContaFixa,
   nomesPessoas: ReadonlyMap<string, string>,
-): { curto?: string; falado?: string } {
+): DetalhesConta {
   const pausada = conta.valorTotalCentavos === 0;
   if (!conta.pessoaId) {
     return pausada ? { curto: 'Pausada', falado: 'Pausada' } : {};
@@ -239,10 +293,23 @@ function detalharConta(
   const partePessoa = formatarBRL(partePessoaCentavos);
   const curto = `Sua parte ${suaParte} · ${nome ?? 'Pessoa'} ${partePessoa}`;
   const falado = `${nome ? `Dividida com ${nome}` : 'Conta Dividida'}, sua parte ${suaParte}, ${nome ? `parte de ${nome}` : 'parte da Pessoa'} ${partePessoa}`;
+  const divisao = { suaParte, nome: nome ?? 'Pessoa', partePessoa, pausada };
   return pausada
-    ? { curto: `${curto} · Pausada`, falado: `${falado}, Pausada` }
-    : { curto, falado };
+    ? { curto: `${curto} · Pausada`, falado: `${falado}, Pausada`, divisao }
+    : { curto, falado, divisao };
 }
+
+type DetalhesConta = {
+  curto?: string;
+  falado?: string;
+  /** Partes da Conta Dividida, para montar a linha única. */
+  divisao?: {
+    suaParte: string;
+    nome: string;
+    partePessoa: string;
+    pausada: boolean;
+  };
+};
 
 const estilos = StyleSheet.create({
   editar: {
@@ -257,7 +324,7 @@ const estilos = StyleSheet.create({
   },
   textos: { flex: 1, minWidth: 0 },
   // Reserva o lugar do check só na primeira linha; o detalhe usa a largura
-  // toda e cabe numa linha a 390 px.
+  // toda (inclusive abaixo da alça) e cabe numa linha a 390 px.
   topo: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -267,6 +334,9 @@ const estilos = StyleSheet.create({
   },
   posicaoCheck: { position: 'absolute', top: 0, right: -espaco.xs },
   nome: { flex: 1 },
+  detalhe: { flexDirection: 'row', columnGap: espaco.xxs },
+  fixo: { flexShrink: 0 },
+  nomePessoa: { flexShrink: 1, minWidth: 0 },
   toque: {
     width: ALVO_TOQUE,
     height: ALVO_TOQUE,
