@@ -190,7 +190,21 @@ function CartaoMes({
           </Texto>
         </View>
         <View style={estilos.titulo}>
-          <Texto variante="corpoForte">{formatarMes(mes.ano, mes.mes)}</Texto>
+          <View style={estilos.linhaTitulo}>
+            <Texto variante="corpoForte">{formatarMes(mes.ano, mes.mes)}</Texto>
+            {atual && (
+              <View
+                style={[
+                  estilos.etiqueta,
+                  { backgroundColor: cores.primariaSuave },
+                ]}
+              >
+                <Texto variante="legenda" tom="primaria">
+                  Atual
+                </Texto>
+              </View>
+            )}
+          </View>
           <View style={estilos.disponivel}>
             <Texto variante="legenda" tom="secundario">
               Disponível
@@ -202,15 +216,6 @@ function CartaoMes({
             />
           </View>
         </View>
-        {atual && (
-          <View
-            style={[estilos.etiqueta, { backgroundColor: cores.primariaSuave }]}
-          >
-            <Texto variante="legenda" tom="primaria">
-              Atual
-            </Texto>
-          </View>
-        )}
         <Icone nome="chevron-right" cor={cores.textoSecundario} />
       </View>
       <View style={[estilos.numeros, { borderTopColor: cores.borda }]}>
@@ -244,6 +249,12 @@ const estilos = StyleSheet.create({
   },
   seloMes: { lineHeight: 20 },
   titulo: { flex: 1, minWidth: 0 },
+  linhaTitulo: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: espaco.xs,
+  },
   disponivel: {
     flexDirection: 'row',
     alignItems: 'baseline',

@@ -104,7 +104,7 @@ function CartaoGastoNoCartao({ resumo }: { resumo: Resumo }) {
       </View>
       <LinhaValor
         rotulo="Investimento"
-        detalhe="o que sobra do Teto do Cartão"
+        detalhe="o que sobra do Teto"
         centavos={resumo.investimentoCentavos}
         icone={{ nome: 'trending-up', categoria: 'primaria' }}
       />

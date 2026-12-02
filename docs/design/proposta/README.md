@@ -4,12 +4,15 @@ Capturas para aprovação antes de aplicar o visual ao app inteiro. Foram feitas
 
 ## Direção
 
-- **Tema escuro único.** O fundo é quase preto (`#0A0E0D`) e as superfícies sobem em camadas (Cartão → bloco interno → linha pressionada), cada uma um pouco mais clara. A separação vem da cor, não de sombra.
-- **Destaque verde-menta `#34D399`**, usado sem ajuste porque passa com folga no contraste (9,2:1 sobre o Cartão). Ele marca o Disponível, as ações e a aba ativa.
+- **Tema escuro único, em cinzas neutros.** O fundo é quase preto (`#0E0E10`) e as superfícies sobem em camadas (Cartão `#17171A` → bloco interno `#1F1F23` → linha pressionada `#2A2A2F`), cada uma um pouco mais clara. Esses cinzas não têm matiz, para o menta e as cores dos ícones se destacarem. A separação vem da cor, não de sombra.
+- **Login é a única tela verde.** Fundo em gradiente esmeralda (`#10B981` → `#059669` → `#047857` → `#065F46`, 160°) com faixas diagonais de luz sutis. A marca (ícone de carteira + "Controle de Gastos") fica centralizada, com um botão branco em pílula embaixo: "Entrar com Google", com o "G" em quatro cores desenhado só com bordas, sem SVG nem lib nova. O gradiente usa `experimental_backgroundImage` no Android e `background-image` na web, também sem dependência nativa nova.
+- **Destaque verde-menta `#34D399`**, usado sem ajuste porque passa com folga no contraste (9,3:1 sobre o Cartão). Ele marca só os destaques: o Disponível, as ações, a aba ativa e os valores positivos.
 - **O número primeiro.** O Disponível aparece em 40 px, em menta, no topo do Resumo, como o saldo da referência. Abaixo dele fica uma grade 2×2 de blocos com Salário, Contas Fixas, Teto do Cartão e Dízimo.
 - **Gasto no Cartão vs Teto do Cartão** ganhou um Cartão próprio, com barra de progresso. A barra fica menta até o Teto e vermelha quando ele estoura. Logo abaixo vem o Investimento.
 - **Ícone colorido em círculo por tipo de item**: Conta Fixa em azul, Assinatura em roxo, Compra Parcelada em laranja, Cartão em ciano, Dízimo em rosa e Salário/Disponível em menta. O ícone aparece em cada linha e no cabeçalho do Cartão da lista.
-- **Caixa "paga" dentro do ícone.** O ícone da Conta Fixa é a própria caixa de marcar. Não paga, mostra um anel vazio no canto; paga, vira um círculo menta com um visto. O alvo continua com 48 dp, o papel `checkbox` e o rótulo "Paga: Aluguel".
+- **Check de "paga" à direita da Conta Fixa.** É um círculo de 26 px, vazio (borda `bordaCampo`) quando a conta não está paga e menta com visto quando está. O alvo de toque é de 48 dp, com papel `checkbox` e rótulo "Paga: Aluguel". Ele é irmão do botão de editar a linha, não fica aninhado nele. O ícone do tipo continua à esquerda.
+- **Conta Dividida em uma linha.** O detalhe ficou "Sua parte R$ 600,00 · Gabriel R$ 600,00" e usa a largura toda, por baixo do check; o total fica à direita do nome. O leitor de tela continua ouvindo a frase completa ("Dividida com Gabriel, sua parte…, parte de Gabriel…").
+- **Histórico padronizado.** Cada Mês mostra o nome por extenso (o Mês Atual ganha a etiqueta "Atual" ao lado) e, abaixo, "Disponível R$ …" na mesma linha, igual em todos.
 - **Fonte Inter** (`@expo-google-fonts/inter`, pesos 400/500/600/700). Ela deixa a web e o Android iguais e tem algarismos tabulares bons para valores em coluna. Os títulos são mais pesados e têm espaçamento negativo; os sobretítulos ficam em caixa alta.
 - **Ícones `@expo/vector-icons` (MaterialCommunityIcons)**, que já estava previsto no `docs/ui.md`.
 - **Barra de abas inferior** com ícone e rótulo sempre visíveis, e uma pílula menta atrás do ícone da aba ativa. Não há botão de ação central: seria uma função nova (escolher o tipo de item a adicionar), fora do escopo.
@@ -18,26 +21,28 @@ Capturas para aprovação antes de aplicar o visual ao app inteiro. Foram feitas
 
 ## Paleta e contraste (WCAG 2.1)
 
-| Token                                        | Cor                                               | Contraste conferido                                           |
-| -------------------------------------------- | ------------------------------------------------- | ------------------------------------------------------------- |
-| `fundo`                                      | `#0A0E0D`                                         | —                                                             |
-| `superficie` (Cartão)                        | `#141A18`                                         | —                                                             |
-| `superficieElevada` (bloco, rodapé)          | `#1C2421`                                         | —                                                             |
-| `superficieAlternativa` (pressionado)        | `#26302C`                                         | —                                                             |
-| `campo` (fundo do campo)                     | `#101513`                                         | —                                                             |
-| `borda` (decorativa)                         | `#232C29`                                         | não carrega informação                                        |
-| `bordaCampo`                                 | `#66736E`                                         | 3,2–3,9:1 com as superfícies vizinhas (≥ 3:1, componente)     |
-| `texto`                                      | `#F2F6F4`                                         | 14,6:1 (elevada) a 17,8:1 (fundo)                             |
-| `textoSecundario`                            | `#9BA8A3`                                         | 5,5:1 (pressionado) a 7,9:1 (fundo)                           |
-| `primaria`                                   | `#34D399`                                         | 8,3:1 (elevada) a 10,1:1 (fundo); 8,0:1 sobre `primariaSuave` |
-| `textoSobrePrimaria`                         | `#03251A`                                         | 8,5:1 sobre a primária                                        |
-| `primariaSuave`                              | `#0F2A21`                                         | fundo do destaque "A receber de"                              |
-| `perigo`                                     | `#F87171`                                         | 5,7:1 (elevada) a 7,0:1; 6,2:1 sobre `perigoSuave`            |
-| `textoSobrePerigo` / `perigoSuave`           | `#2A0808` / `#2E1416`                             | 6,7:1 sobre o perigo                                          |
-| `atencao` / `atencaoSuave`                   | `#FBBF24` / `#2A2210`                             | 9,4:1                                                         |
-| Ícones: azul / roxo / laranja / ciano / rosa | `#60A5FA` `#A78BFA` `#FB923C` `#22D3EE` `#F472B6` | 5,9:1 a 8,3:1 sobre o próprio círculo                         |
+| Token                                        | Cor                                               | Contraste conferido                                               |
+| -------------------------------------------- | ------------------------------------------------- | ----------------------------------------------------------------- |
+| `fundo`                                      | `#0E0E10`                                         | —                                                                 |
+| `superficie` (Cartão, barra de abas)         | `#17171A`                                         | —                                                                 |
+| `superficieElevada` (bloco, rodapé)          | `#1F1F23`                                         | —                                                                 |
+| `superficieAlternativa` (pressionado)        | `#2A2A2F`                                         | —                                                                 |
+| `campo` (fundo do campo)                     | `#121214`                                         | —                                                                 |
+| `borda` (decorativa)                         | `#2A2A30`                                         | não carrega informação                                            |
+| `bordaCampo` (campo, check vazio)            | `#71717A`                                         | 3,4–4,0:1 com as superfícies vizinhas (≥ 3:1, componente)         |
+| `texto`                                      | `#F4F4F5`                                         | 13,0:1 (pressionado) a 17,5:1 (fundo)                             |
+| `textoSecundario`                            | `#A1A1AA`                                         | 5,6:1 (pressionado) a 7,5:1 (fundo)                               |
+| `primaria`                                   | `#34D399`                                         | 7,4:1 (pressionado) a 10,0:1 (fundo); 8,0:1 sobre `primariaSuave` |
+| `textoSobrePrimaria`                         | `#03251A`                                         | 8,5:1 sobre a primária                                            |
+| `primariaSuave`                              | `#0F2A21`                                         | fundo do destaque "A receber de" e da aba ativa                   |
+| `perigo`                                     | `#F87171`                                         | 5,2:1 (pressionado) a 7,0:1; 6,2:1 sobre `perigoSuave`            |
+| `textoSobrePerigo` / `perigoSuave`           | `#2A0808` / `#2E1416`                             | 6,7:1 sobre o perigo                                              |
+| `atencao` / `atencaoSuave`                   | `#FBBF24` / `#2A2210`                             | 8,6:1 a 11,6:1                                                    |
+| Ícones: azul / roxo / laranja / ciano / rosa | `#60A5FA` `#A78BFA` `#FB923C` `#22D3EE` `#F472B6` | 5,9:1 a 8,3:1 sobre o círculo; 6,0:1 a 9,9:1 sobre o Cartão       |
+| Login: branco sobre o gradiente              | `#FFFFFF`                                         | ≥ 4,5:1 medido nos pixels atrás do nome e da frase                |
+| Login: texto do botão                        | `#064E3B` sobre `#FFFFFF`                         | 9,7:1                                                             |
 
-Todo texto passa de 4,5:1 (AA) sobre o fundo em que aparece. Os ícones e a `bordaCampo` passam de 3:1 (componente de interface). A cor nunca é o único sinal: o negativo tem "-", a Conta Fixa paga troca o ícone por um visto e o teto estourado tem texto de alerta.
+Todo texto passa de 4,5:1 (AA) sobre o fundo em que aparece. Os ícones e a `bordaCampo` passam de 3:1 (componente de interface). A cor nunca é o único sinal: o negativo tem "-", a Conta Fixa paga mostra um visto no check e o teto estourado tem texto de alerta.
 
 ## Capturas
 
@@ -52,7 +57,7 @@ Todo texto passa de 4,5:1 (AA) sobre o fundo em que aparece. Os ícones e a `bor
 | `07-pessoas.png`                          | Pessoas e Conta                                                        |
 | `08-formulario-editar-assinatura.png`     | Formulário de item: Editar Netflix                                     |
 | `09-formulario-nova-assinatura.png`       | Formulário de item: Nova Assinatura (Salvar desabilitado)              |
-| `10-login.png`                            | Login                                                                  |
+| `10-login.png`                            | Login em gradiente verde                                               |
 
 ## O que fica para a fase 2
 

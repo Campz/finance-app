@@ -19,15 +19,15 @@ Em código: `src/components/tema.ts` (`useCores()`, `coresCategoria`, `espaco`, 
 
 | Token                     | Valor     | Uso                                                 |
 | ------------------------- | --------- | --------------------------------------------------- |
-| `fundo`                   | `#0A0E0D` | fundo da tela (camada 0)                            |
-| `superficie`              | `#141A18` | Cartão, barra de abas (camada 1)                    |
-| `superficieElevada`       | `#1C2421` | bloco dentro do Cartão, rodapé fixo (camada 2)      |
-| `superficieAlternativa`   | `#26302C` | linha pressionada, trilho da barra de progresso     |
-| `campo`                   | `#101513` | fundo de campo de texto                             |
-| `borda`                   | `#232C29` | contorno de Cartão, divisórias (decorativa)         |
-| `bordaCampo`              | `#66736E` | contorno de campo (≥ 3:1 com as superfícies)        |
-| `texto`                   | `#F2F6F4` | texto principal                                     |
-| `textoSecundario`         | `#9BA8A3` | rótulos, detalhes, ajuda                            |
+| `fundo`                   | `#0E0E10` | fundo da tela (camada 0)                            |
+| `superficie`              | `#17171A` | Cartão, barra de abas (camada 1)                    |
+| `superficieElevada`       | `#1F1F23` | bloco dentro do Cartão, rodapé fixo (camada 2)      |
+| `superficieAlternativa`   | `#2A2A2F` | linha pressionada, trilho da barra de progresso     |
+| `campo`                   | `#121214` | fundo de campo de texto                             |
+| `borda`                   | `#2A2A30` | contorno de Cartão, divisórias (decorativa)         |
+| `bordaCampo`              | `#71717A` | contorno de campo (≥ 3:1 com as superfícies)        |
+| `texto`                   | `#F4F4F5` | texto principal                                     |
+| `textoSecundario`         | `#A1A1AA` | rótulos, detalhes, ajuda                            |
 | `primaria`                | `#34D399` | botão principal, foco, Disponível, aba ativa        |
 | `textoSobrePrimaria`      | `#03251A` | texto em botão principal                            |
 | `primariaSuave`           | `#0F2A21` | fundo de botão secundário e do destaque "A receber" |
@@ -40,7 +40,11 @@ Em código: `src/components/tema.ts` (`useCores()`, `coresCategoria`, `espaco`, 
 
 Cores por tipo de item (`coresCategoria`, ícone em círculo): Conta Fixa azul `#60A5FA`, Assinatura roxo `#A78BFA`, Compra Parcelada laranja `#FB923C`, Cartão ciano `#22D3EE`, Dízimo rosa `#F472B6`, Salário/Disponível menta. O avatar de Pessoa escolhe uma delas pelo nome (`categoriaDoNome`).
 
-Contraste (WCAG) conferido: todo texto ≥ 4,5:1 sobre o fundo em que aparece (texto ≥ 14,5:1; secundário ≥ 5,5:1; primária ≥ 8,0:1; perigo ≥ 5,7:1; atenção ≥ 9,4:1). Ícones e `bordaCampo` ≥ 3:1. Tabela completa em `docs/design/proposta/README.md`.
+Fundo e superfícies são cinzas neutros (sem matiz); o verde-menta aparece só como destaque (valor principal, botão primário, aba ativa, positivos).
+
+**Login** é a única tela com fundo verde: gradiente `gradienteLogin` (`#10B981` → `#059669` → `#047857` → `#065F46`, 160°), com faixas diagonais de luz e texto branco. O botão é branco, em pílula, com texto `#064E3B`.
+
+Contraste (WCAG) conferido: todo texto ≥ 4,5:1 sobre o fundo em que aparece (texto ≥ 13,0:1; secundário ≥ 5,6:1; primária ≥ 7,4:1; perigo ≥ 5,2:1; atenção ≥ 8,6:1; branco do login ≥ 4,5:1 medido sobre o gradiente). Ícones e `bordaCampo` ≥ 3:1. Tabela completa em `docs/design/proposta/README.md`.
 
 ### Espaço, raio, tamanho, elevação
 
@@ -114,7 +118,7 @@ Contas Fixas, Assinaturas e Compras Parceladas seguem o mesmo padrão, cada uma 
 
 - Cabeçalho: título da lista + `Botao variante="texto" titulo="Adicionar"` (`acao` do Cartão).
 - Linha = `LinhaValor` tocável (`aoPressionar`), com `dicaAcessibilidade="Editar <nome>"`: nome à esquerda, detalhe abaixo, valor à direita.
-  - Conta Fixa: valor total; detalhe "Dividida com Gabriel · sua parte R$ 600,00" ou "Pausada". À esquerda, caixa "paga" (48 dp, `accessibilityRole="checkbox"`, `accessibilityState={{ checked }}`, rótulo "Paga: Aluguel"). Paga não risca nem apaga o texto.
+  - Conta Fixa: ícone do tipo à esquerda, valor total à direita do nome; detalhe curto numa linha "Sua parte R$ 600,00 · Gabriel R$ 600,00" (o leitor de tela ouve "Dividida com Gabriel, sua parte …, parte de Gabriel …") ou "Pausada". À direita, check circular "paga" (26 px, alvo de 48 dp, vazio com borda `bordaCampo` ou menta com visto; `accessibilityRole="checkbox"`, `accessibilityState={{ checked }}`, rótulo "Paga: Aluguel"), irmão do botão de editar, não aninhado. Paga não risca nem apaga o texto.
   - Assinatura: valor do Mês.
   - Compra Parcelada: valor da Parcela; detalhe "Parcela 2 de 6" (na última: "Última parcela, 6 de 6").
 - Rodapé do Cartão: `LinhaValor` "Total" (não tocável, sem `enfase`); em Contas Fixas, "Total (sua parte)".

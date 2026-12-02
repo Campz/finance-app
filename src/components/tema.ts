@@ -1,24 +1,24 @@
 import { Platform, type TextStyle, type ViewStyle } from 'react-native';
 
 // Tokens visuais. Valores e motivos em docs/ui.md; mude os dois juntos.
-// Tema único escuro: fundo quase preto, superfícies em camadas e destaque
-// verde-menta. Contraste WCAG conferido em docs/design/proposta/README.md.
+// Tema único escuro: cinzas neutros (sem matiz) em camadas e verde-menta só
+// como destaque. Contraste WCAG conferido em docs/design/proposta/README.md.
 
 const escuro = {
   /** Fundo da tela (camada 0). */
-  fundo: '#0A0E0D',
+  fundo: '#0E0E10',
   /** Cartão (camada 1). */
-  superficie: '#141A18',
+  superficie: '#17171A',
   /** Bloco dentro do Cartão, rodapé fixo, barra de abas (camada 2). */
-  superficieElevada: '#1C2421',
+  superficieElevada: '#1F1F23',
   /** Linha pressionada, trilho da barra de progresso (camada 3). */
-  superficieAlternativa: '#26302C',
+  superficieAlternativa: '#2A2A2F',
   /** Fundo de campo de texto (afundado em relação ao Cartão). */
-  campo: '#101513',
-  borda: '#232C29',
-  bordaCampo: '#66736E',
-  texto: '#F2F6F4',
-  textoSecundario: '#9BA8A3',
+  campo: '#121214',
+  borda: '#2A2A30',
+  bordaCampo: '#71717A',
+  texto: '#F4F4F5',
+  textoSecundario: '#A1A1AA',
   primaria: '#34D399',
   textoSobrePrimaria: '#03251A',
   primariaSuave: '#0F2A21',
@@ -74,6 +74,14 @@ export const espaco = {
   md: 16,
   lg: 24,
   xl: 32,
+} as const;
+
+/** Login: única tela com fundo verde (gradiente). Branco ≥ 4,5:1 no centro. */
+export const gradienteLogin = {
+  cores: ['#10B981', '#059669', '#047857', '#065F46'],
+  paradas: [0, 0.12, 0.36, 1],
+  angulo: 160,
+  textoBotao: '#064E3B',
 } as const;
 
 export const raio = {

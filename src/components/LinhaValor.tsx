@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { formatarBRL } from '@/lib/dinheiro';
@@ -27,8 +26,6 @@ type Props = {
   dicaAcessibilidade?: string;
   /** Ícone colorido em círculo à esquerda (tipo do item). */
   icone?: { nome: NomeIcone; categoria: Categoria };
-  /** Conteúdo à esquerda no lugar do ícone (ex.: caixa "paga"). */
-  inicio?: ReactNode;
   /** Linha de total: rótulo e valor secundários, sem ícone. */
   total?: boolean;
 };
@@ -45,7 +42,6 @@ export function LinhaValor({
   aoPressionar,
   dicaAcessibilidade,
   icone,
-  inicio,
   total,
 }: Props) {
   const cores = useCores();
@@ -89,11 +85,7 @@ export function LinhaValor({
 
   const linha = !aoPressionar ? (
     <View
-      style={[
-        estilos.linha,
-        inicio ? estilos.tocavelComInicio : undefined,
-        empilhada && estilos.empilhada,
-      ]}
+      style={[estilos.linha, empilhada && estilos.empilhada]}
       accessible
       accessibilityLabel={rotuloAcessivel}
     >
@@ -109,7 +101,6 @@ export function LinhaValor({
       style={({ pressed }) => [
         estilos.linha,
         estilos.tocavel,
-        inicio ? estilos.tocavelComInicio : undefined,
         empilhada && estilos.empilhada,
         pressed && { backgroundColor: cores.superficieAlternativa },
       ]}
@@ -118,14 +109,7 @@ export function LinhaValor({
     </Pressable>
   );
 
-  if (!inicio) return linha;
-
-  return (
-    <View style={estilos.comInicio}>
-      {inicio}
-      {linha}
-    </View>
-  );
+  return linha;
 }
 
 const estilos = StyleSheet.create({
@@ -143,6 +127,4 @@ const estilos = StyleSheet.create({
     paddingHorizontal: espaco.xs,
     borderRadius: raio.bloco,
   },
-  tocavelComInicio: { flex: 1, minWidth: 0, marginLeft: 0 },
-  comInicio: { flexDirection: 'row', alignItems: 'center', gap: espaco.xxs },
 });

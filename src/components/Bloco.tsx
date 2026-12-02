@@ -33,7 +33,7 @@ export function Bloco({ rotulo, centavos, detalhe, icone, categoria }: Props) {
       style={[estilos.bloco, { backgroundColor: cores.superficieElevada }]}
     >
       <View style={estilos.topo}>
-        <IconeCirculo nome={icone} categoria={categoria} tamanho={28} />
+        <IconeCirculo nome={icone} categoria={categoria} tamanho={24} />
         <Texto variante="rotulo" tom="secundario" style={estilos.rotulo}>
           {rotulo}
         </Texto>
@@ -65,7 +65,7 @@ const estilos = StyleSheet.create({
   topo: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: espaco.xs,
+    gap: 6,
     marginBottom: espaco.xxs,
   },
   rotulo: { flex: 1 },

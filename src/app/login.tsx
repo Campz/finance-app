@@ -1,35 +1,52 @@
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import {
+  ActivityIndicator,
+  Platform,
+  Pressable,
+  StyleSheet,
+  View,
+  type ViewStyle,
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { entrarComGoogle } from '@/auth/entrarComGoogle';
 import { Aviso } from '@/components/Aviso';
-import { Botao } from '@/components/Botao';
-import { Icone, IconeCirculo, type NomeIcone } from '@/components/Icone';
-import { Tela } from '@/components/Tela';
+import { Icone } from '@/components/Icone';
 import { Texto } from '@/components/Texto';
-import { espaco, useCores, type Categoria } from '@/components/tema';
+import {
+  ALVO_TOQUE,
+  espaco,
+  gradienteLogin,
+  LARGURA_MAXIMA,
+  raio,
+} from '@/components/tema';
 
-const destaques: { icone: NomeIcone; categoria: Categoria; texto: string }[] = [
-  {
-    icone: 'cash-multiple',
-    categoria: 'primaria',
-    texto: 'Veja o Disponível do Mês logo de cara',
-  },
-  {
-    icone: 'credit-card-outline',
-    categoria: 'cartao',
-    texto: 'Acompanhe o Gasto no Cartão contra o Teto',
-  },
-  {
-    icone: 'account-multiple',
-    categoria: 'assinatura',
-    texto: 'Divida Contas Fixas e receba os Acertos',
-  },
-];
+const { cores: coresGradiente, paradas, angulo, textoBotao } = gradienteLogin;
+
+const gradiente = `linear-gradient(${angulo}deg, ${coresGradiente
+  .map((cor, i) => `${cor} ${paradas[i] * 100}%`)
+  .join(', ')})`;
+
+// Sem lib nativa: o RN novo desenha o gradiente com
+// `experimental_backgroundImage`; na web vira `background-image` do CSS.
+const fundoGradiente = Platform.select({
+  web: { backgroundImage: gradiente },
+  default: { experimental_backgroundImage: gradiente },
+}) as ViewStyle;
+
+/** "G" do Google em quatro cores, só com bordas (sem SVG nem imagem). */
+function LogoGoogle() {
+  return (
+    <View style={estilosG.caixa} accessible={false}>
+      <View style={estilosG.anel} />
+      <View style={estilosG.abertura} />
+      <View style={estilosG.barra} />
+    </View>
+  );
+}
 
 export default function Login() {
-  const cores = useCores();
   const { falha } = useLocalSearchParams<{ falha?: string }>();
   const [entrando, definirEntrando] = useState(false);
   const [erro, definirErro] = useState(falha === '1');
@@ -47,65 +64,151 @@ export default function Login() {
   }
 
   return (
-    <Tela
-      centralizada
-      rodape={
-        <Botao
-          titulo={entrando ? 'Entrando…' : 'Entrar com Google'}
-          icone="google"
-          carregando={entrando}
-          expandido
-          aoPressionar={entrar}
-        />
-      }
-    >
-      <View style={estilos.marca}>
-        <View style={[estilos.logo, { backgroundColor: cores.primaria }]}>
-          <Icone
-            nome="wallet-outline"
-            cor={cores.textoSobrePrimaria}
-            tamanho={36}
-          />
-        </View>
-        <Texto variante="titulo" accessibilityRole="header">
-          Controle de Gastos
-        </Texto>
-        <Texto tom="secundario" style={estilos.centro}>
-          Planeje o Salário do mês: contas, cartão, investimento e o que sobra
-          livre.
-        </Texto>
+    <View style={[estilos.raiz, { backgroundColor: coresGradiente[2] }]}>
+      <View style={[StyleSheet.absoluteFill, fundoGradiente]} />
+      <View style={estilos.faixas} pointerEvents="none">
+        <View style={[estilos.faixa, estilos.faixa1]} />
+        <View style={[estilos.faixa, estilos.faixa2]} />
+        <View style={[estilos.faixa, estilos.faixa3]} />
       </View>
-      <View style={estilos.lista}>
-        {destaques.map(({ icone, categoria, texto }) => (
-          <View key={texto} style={estilos.item}>
-            <IconeCirculo nome={icone} categoria={categoria} />
-            <Texto style={estilos.textoItem}>{texto}</Texto>
+      <SafeAreaView style={estilos.raiz} edges={['top', 'bottom']}>
+        <View style={estilos.coluna}>
+          <View style={estilos.marca}>
+            <View style={estilos.logo}>
+              <Icone nome="wallet-outline" cor="#FFFFFF" tamanho={44} />
+            </View>
+            <Texto
+              variante="titulo"
+              accessibilityRole="header"
+              style={estilos.nome}
+            >
+              Controle de Gastos
+            </Texto>
+            <Texto variante="corpoForte" style={estilos.frase}>
+              Quanto sobra livre no seu Mês.
+            </Texto>
           </View>
-        ))}
-      </View>
-      {erro && (
-        <Aviso
-          tom="perigo"
-          titulo="Não foi possível entrar"
-          mensagem="Tente novamente."
-        />
-      )}
-    </Tela>
+          <View style={estilos.acoes}>
+            {erro && (
+              <Aviso
+                tom="perigo"
+                titulo="Não foi possível entrar"
+                mensagem="Tente novamente."
+              />
+            )}
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Entrar com Google"
+              accessibilityState={{ busy: entrando, disabled: entrando }}
+              disabled={entrando}
+              onPress={entrar}
+              style={({ pressed }) => [
+                estilos.botao,
+                pressed && { opacity: 0.85 },
+              ]}
+            >
+              {entrando ? (
+                <ActivityIndicator size="small" color={textoBotao} />
+              ) : (
+                <LogoGoogle />
+              )}
+              <Texto variante="corpoForte" style={{ color: textoBotao }}>
+                {entrando ? 'Entrando…' : 'Entrar com Google'}
+              </Texto>
+            </Pressable>
+          </View>
+        </View>
+      </SafeAreaView>
+    </View>
   );
 }
 
 const estilos = StyleSheet.create({
-  marca: { alignItems: 'center', gap: espaco.sm, marginBottom: espaco.lg },
+  raiz: { flex: 1 },
+  faixas: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    overflow: 'hidden',
+  },
+  faixa: {
+    position: 'absolute',
+    width: 900,
+    backgroundColor: 'rgba(255,255,255,0.05)',
+    transform: [{ rotate: '-55deg' }],
+  },
+  faixa1: { height: 90, top: 40, left: -420 },
+  faixa2: { height: 28, top: 260, left: -260 },
+  faixa3: { height: 140, top: 640, left: -120 },
+  coluna: {
+    flex: 1,
+    width: '100%',
+    maxWidth: LARGURA_MAXIMA,
+    alignSelf: 'center',
+    paddingHorizontal: espaco.lg,
+    paddingBottom: espaco.lg,
+  },
+  marca: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: espaco.sm,
+  },
   logo: {
-    width: 72,
-    height: 72,
-    borderRadius: 24,
+    width: 88,
+    height: 88,
+    borderRadius: 28,
+    borderWidth: 2,
+    borderColor: 'rgba(255,255,255,0.85)',
+    backgroundColor: 'rgba(6,78,59,0.25)',
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: espaco.xs,
   },
-  centro: { textAlign: 'center', maxWidth: 320 },
-  lista: { gap: espaco.md, paddingHorizontal: espaco.xs },
-  item: { flexDirection: 'row', alignItems: 'center', gap: espaco.md },
-  textoItem: { flex: 1 },
+  nome: { color: '#FFFFFF', fontSize: 30, lineHeight: 36 },
+  frase: { color: '#FFFFFF', textAlign: 'center' },
+  acoes: { gap: espaco.md },
+  botao: {
+    minHeight: ALVO_TOQUE + 8,
+    borderRadius: raio.pilula,
+    backgroundColor: '#FFFFFF',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: espaco.sm,
+  },
+});
+
+const G = 20;
+const estilosG = StyleSheet.create({
+  caixa: { width: G, height: G },
+  anel: {
+    position: 'absolute',
+    width: G,
+    height: G,
+    borderRadius: G / 2,
+    borderWidth: 4,
+    borderTopColor: '#EA4335',
+    borderLeftColor: '#FBBC05',
+    borderBottomColor: '#34A853',
+    borderRightColor: '#4285F4',
+  },
+  abertura: {
+    position: 'absolute',
+    right: 0,
+    top: 3,
+    width: G / 2,
+    height: G / 2 - 5,
+    backgroundColor: '#FFFFFF',
+  },
+  barra: {
+    position: 'absolute',
+    right: 0,
+    top: G / 2 - 2,
+    width: G / 2,
+    height: 4,
+    backgroundColor: '#4285F4',
+  },
 });
