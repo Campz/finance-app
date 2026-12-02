@@ -103,15 +103,15 @@ supabase/               config.jsonc e migrations (seção 6)
 - TypeScript `strict` (já no template).
 - Scripts em `package.json`:
 
-| Script                            | Comando                                                                                                              |
-| --------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `start` / `android` / `web`       | `expo start` / `expo start --dev-client` / `expo start --web`                                                        |
-| `test` / `test:watch`             | `vitest run` / `vitest`                                                                                              |
-| `typecheck`                       | `tsc --noEmit`                                                                                                       |
-| `lint`                            | `expo lint`                                                                                                          |
-| `format` / `format:check`         | `prettier --write .` / `prettier --check .`                                                                          |
-| `check`                           | `npm run typecheck && npm run lint && npm run format:check && npm test`                                              |
-| `db:new` / `db:push` / `db:types` | `supabase migration new` / `supabase db push` / `supabase gen types typescript --linked > src/lib/database.types.ts` |
+| Script                            | Comando                                                                                                                       |
+| --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `start` / `android` / `web`       | `expo start` / `expo start --dev-client` / `expo start --web`                                                                 |
+| `test` / `test:watch`             | `vitest run` / `vitest`                                                                                                       |
+| `typecheck`                       | `tsc --noEmit`                                                                                                                |
+| `lint`                            | `expo lint`                                                                                                                   |
+| `format` / `format:check`         | `prettier --write .` / `prettier --check .`                                                                                   |
+| `check`                           | `npm run typecheck && npm run lint && npm run format:check && npm test`                                                       |
+| `db:new` / `db:push` / `db:types` | `supabase migration new` / `supabase db push --remote` / `supabase gen types typescript --linked > src/lib/database.types.ts` |
 
 - Todo PR passa em `npm run check`. CI fica para depois (fora da v1, salvo issue específica).
 

@@ -48,7 +48,7 @@
     "format:check": "prettier --check .",
     "check": "npm run typecheck && npm run lint && npm run format:check && npm test",
     "db:new": "supabase migration new",
-    "db:push": "supabase db push",
+    "db:push": "supabase db push --remote",
     "db:types": "supabase gen types typescript --linked > src/lib/database.types.ts",
     "build:preview:android": "eas build --profile preview --platform android",
     "deploy:web": "npx expo export --platform web"
