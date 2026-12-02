@@ -1,6 +1,6 @@
 import { router, useIsFocused } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { sair } from '@/auth/sessao';
 import { Aviso } from '@/components/Aviso';
@@ -9,7 +9,9 @@ import { Cartao } from '@/components/Cartao';
 import { Estado } from '@/components/Estado';
 import { Tela } from '@/components/Tela';
 import { Texto } from '@/components/Texto';
-import { ALVO_TOQUE, useCores } from '@/components/tema';
+import { Avatar } from '@/components/Avatar';
+import { Icone, IconeCirculo } from '@/components/Icone';
+import { ALVO_TOQUE, espaco, raio, useCores } from '@/components/tema';
 import { listarPessoas } from '@/dados/pessoas';
 import type { Pessoa } from '@/orcamento';
 
@@ -63,15 +65,7 @@ export function TelaPessoas({
 
   return (
     <Tela titulo="Pessoas">
-      <Cartao
-        acao={
-          <Botao
-            titulo="Adicionar"
-            variante="texto"
-            aoPressionar={() => router.push('/pessoa')}
-          />
-        }
-      >
+      <Cartao>
         {erroCarga && (
           <Estado
             tipo="erro"
@@ -109,12 +103,35 @@ export function TelaPessoas({
               pressed && { backgroundColor: cores.superficieAlternativa },
             ]}
           >
-            <Texto>{nome}</Texto>
+            <Avatar nome={nome} />
+            <Texto variante="corpoForte" style={estilos.nome}>
+              {nome}
+            </Texto>
+            <Icone nome="chevron-right" cor={cores.textoSecundario} />
           </Pressable>
         ))}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Adicionar Pessoa"
+          onPress={() => router.push('/pessoa')}
+          style={({ pressed }) => [
+            estilos.linha,
+            pressed && { backgroundColor: cores.superficieAlternativa },
+          ]}
+        >
+          <IconeCirculo nome="plus" categoria="primaria" />
+          <Texto variante="corpoForte" tom="primaria" style={estilos.nome}>
+            Adicionar Pessoa
+          </Texto>
+        </Pressable>
       </Cartao>
       <Cartao titulo="Conta">
-        {email && <Texto>{email}</Texto>}
+        {email && (
+          <View style={estilos.conta}>
+            <Avatar nome={email} />
+            <Texto style={estilos.nome}>{email}</Texto>
+          </View>
+        )}
         {erroAoSair && (
           <Aviso
             tom="perigo"
@@ -124,6 +141,7 @@ export function TelaPessoas({
         )}
         <Botao
           titulo="Sair"
+          icone="logout"
           variante="texto"
           carregando={saindo}
           aoPressionar={encerrarSessao}
@@ -134,5 +152,20 @@ export function TelaPessoas({
 }
 
 const estilos = StyleSheet.create({
-  linha: { minHeight: ALVO_TOQUE, justifyContent: 'center' },
+  linha: {
+    minHeight: ALVO_TOQUE + 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: espaco.sm,
+    marginHorizontal: -espaco.xs,
+    paddingHorizontal: espaco.xs,
+    borderRadius: raio.bloco,
+  },
+  conta: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: espaco.sm,
+    minHeight: ALVO_TOQUE,
+  },
+  nome: { flex: 1, minWidth: 0 },
 });

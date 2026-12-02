@@ -6,6 +6,11 @@ import { Botao } from '@/components/Botao';
 import { Cartao } from '@/components/Cartao';
 import { Estado } from '@/components/Estado';
 import { MolduraCampo } from '@/components/MolduraCampo';
+import {
+  BotaoRemover,
+  ConfirmacaoRemocao,
+  RodapeSalvar,
+} from '@/components/RodapeFormulario';
 import { Tela } from '@/components/Tela';
 import {
   buscarPessoa,
@@ -135,47 +140,31 @@ function Formulario({ userId, pessoa }: { userId: string; pessoa?: Pessoa }) {
 
   return (
     <Tela
+      icone={{ nome: 'account-outline', categoria: 'assinatura' }}
       titulo={pessoa ? `Editar ${pessoa.nome}` : 'Nova Pessoa'}
       rodape={
         confirmando && pessoa ? (
-          <Aviso tom="perigo" titulo={`Remover ${pessoa.nome}?`}>
-            <Botao
-              titulo="Cancelar"
-              variante="secundario"
-              desabilitado={ocupado}
-              aoPressionar={() => {
-                definirConfirmando(false);
-                definirErro(undefined);
-              }}
-            />
-            <Botao
-              titulo="Remover"
-              variante="perigo"
-              carregando={ocupado}
-              aoPressionar={() => {
-                void executar(
-                  () => removerPessoa(userId, pessoa.id),
-                  'Não foi possível remover',
-                );
-              }}
-            />
-          </Aviso>
+          <ConfirmacaoRemocao
+            pergunta={`Remover ${pessoa.nome}?`}
+            ocupado={ocupado}
+            aoCancelar={() => {
+              definirConfirmando(false);
+              definirErro(undefined);
+            }}
+            aoRemover={() => {
+              void executar(
+                () => removerPessoa(userId, pessoa.id),
+                'Não foi possível remover',
+              );
+            }}
+          />
         ) : (
-          <>
-            <Botao
-              titulo="Salvar"
-              expandido
-              carregando={ocupado}
-              desabilitado={!nomeLimpo}
-              aoPressionar={salvar}
-            />
-            <Botao
-              titulo="Cancelar"
-              variante="texto"
-              desabilitado={ocupado}
-              aoPressionar={fecharFormulario}
-            />
-          </>
+          <RodapeSalvar
+            aoSalvar={salvar}
+            aoCancelar={fecharFormulario}
+            carregando={ocupado}
+            desabilitado={!nomeLimpo}
+          />
         )
       }
     >
@@ -190,9 +179,7 @@ function Formulario({ userId, pessoa }: { userId: string; pessoa?: Pessoa }) {
       </Cartao>
       {erro && <Aviso tom="perigo" {...erro} />}
       {pessoa && !confirmando && (
-        <Botao
-          titulo="Remover"
-          variante="texto"
+        <BotaoRemover
           desabilitado={ocupado}
           aoPressionar={() => {
             definirErro(undefined);

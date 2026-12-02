@@ -25,6 +25,7 @@ export function DestaquesAcerto({
         <Botao
           titulo="Marcar como recebido"
           variante="secundario"
+          icone="check"
           accessibilityLabel={`Marcar Acerto com ${nome} como recebido`}
           desabilitado={bloqueado}
           aoPressionar={() => aoReceber(pessoaId)}

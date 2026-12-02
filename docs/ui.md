@@ -9,59 +9,70 @@ Linguagem visual e de interação do app. Vale para todas as issues de tela. Voc
 3. **Termos do glossário, literalmente.** "Conta Fixa", "Teto do Cartão", "Disponível", nunca os sinônimos da coluna _Avoid_. Mês por extenso: "Dezembro de 2026".
 4. **Editar é barato, remover é confirmado.** Valores editam no lugar e salvam sozinhos; remover sempre pede confirmação.
 5. **Cor nunca é o único sinal.** Negativo tem sinal "-" e texto do alerta; Conta Fixa paga tem caixa marcada; erro tem mensagem.
-6. **Sem biblioteca de UI.** React Native puro + `StyleSheet` + os componentes de `src/components/`. Única adição prevista: `@expo/vector-icons` quando a barra de abas entrar (seção 8), por ser o pacote de ícones padrão do Expo, sem código nativo extra. Qualquer outra lib de UI precisa de justificativa aqui.
+6. **Sem biblioteca de UI.** React Native puro + `StyleSheet` + os componentes de `src/components/`. Única adição prevista: `@expo/vector-icons` quando a barra de abas entrar (seção 8), por ser o pacote de ícones padrão do Expo, sem código nativo extra. A fonte Inter (`@expo-google-fonts/inter` + `expo-font`) entrou na #20 para a web e o Android terem a mesma tipografia, com algarismos tabulares. `react-native-svg` entrou para a marca do login (F em `src/components/MarcaF.tsx`, fonte em `assets/images/marca-f.svg`). Qualquer outra lib de UI precisa de justificativa aqui.
 
 ## 2. Tokens
 
-Em código: `src/components/tema.ts` (`useCores()`, `espaco`, `raio`, `tipografia`, `ALVO_TOQUE`, `LARGURA_MAXIMA`). O app segue o tema do sistema (`app.json` → `userInterfaceStyle: "automatic"`).
+Em código: `src/components/tema.ts` (`useCores()`, `coresCategoria`, `espaco`, `raio`, `elevacao`, `tipografia`, `fontes`, `ALVO_TOQUE`, `ICONE_LISTA`, `LARGURA_MAXIMA`). O app tem **só tema escuro** (`app.json` → `userInterfaceStyle: "dark"`), com destaque verde-menta. Capturas de todas as telas: [`docs/design/telas/`](design/telas/README.md).
 
 ### Cores
 
-| Token                     | Claro     | Escuro    | Uso                                           |
-| ------------------------- | --------- | --------- | --------------------------------------------- |
-| `fundo`                   | `#F3F6F4` | `#0E1512` | fundo da tela                                 |
-| `superficie`              | `#FFFFFF` | `#17211C` | Cartão, campo                                 |
-| `superficieAlternativa`   | `#E9EFEC` | `#1F2B25` | linha pressionada                             |
-| `borda`                   | `#D5DED9` | `#2E3D35` | contorno de Cartão, divisórias (decorativa)   |
-| `bordaCampo`              | `#7D8E86` | `#5F7068` | contorno de campo (≥ 3:1 com a superfície)    |
-| `texto`                   | `#11231C` | `#E6EFEA` | texto principal                               |
-| `textoSecundario`         | `#52625B` | `#A3B3AB` | rótulos, detalhes, ajuda                      |
-| `primaria`                | `#17634B` | `#5CC59A` | botão principal, foco, Disponível positivo    |
-| `textoSobrePrimaria`      | `#FFFFFF` | `#06281B` | texto em botão principal                      |
-| `primariaSuave`           | `#DDEFE7` | `#173A2C` | fundo do destaque "A receber de …"            |
-| `textoSobrePrimariaSuave` | `#0F5A43` | `#5CC59A` | título do destaque                            |
-| `perigo`                  | `#B3261E` | `#FF8A80` | valor negativo, erro, teto estourado, remover |
-| `textoSobrePerigo`        | `#FFFFFF` | `#3D0B07` | texto em botão "Remover"                      |
-| `perigoSuave`             | `#FBE4E2` | `#3D1B19` | fundo de alerta de perigo                     |
-| `atencao`                 | `#7A4F00` | `#F2C14E` | aviso que não é erro                          |
-| `atencaoSuave`            | `#FFF0CC` | `#3A2E10` | fundo de aviso de atenção                     |
+| Token                     | Valor     | Uso                                                 |
+| ------------------------- | --------- | --------------------------------------------------- |
+| `fundo`                   | `#0E0E10` | fundo da tela (camada 0)                            |
+| `superficie`              | `#17171A` | Cartão, barra de abas (camada 1)                    |
+| `superficieElevada`       | `#1F1F23` | bloco dentro do Cartão, rodapé fixo (camada 2)      |
+| `superficieAlternativa`   | `#2A2A2F` | linha pressionada, trilho da barra de progresso     |
+| `campo`                   | `#121214` | fundo de campo de texto                             |
+| `borda`                   | `#2A2A30` | contorno de Cartão, divisórias (decorativa)         |
+| `bordaCampo`              | `#71717A` | contorno de campo (≥ 3:1 com as superfícies)        |
+| `texto`                   | `#F4F4F5` | texto principal                                     |
+| `textoSecundario`         | `#A1A1AA` | rótulos, detalhes, ajuda                            |
+| `primaria`                | `#34D399` | botão principal, foco, Disponível, aba ativa        |
+| `textoSobrePrimaria`      | `#03251A` | texto em botão principal                            |
+| `primariaSuave`           | `#0F2A21` | fundo de botão secundário e do destaque "A receber" |
+| `textoSobrePrimariaSuave` | `#34D399` | texto sobre `primariaSuave`                         |
+| `perigo`                  | `#F87171` | valor negativo, erro, teto estourado, remover       |
+| `textoSobrePerigo`        | `#2A0808` | texto em botão "Remover"                            |
+| `perigoSuave`             | `#2E1416` | fundo de alerta de perigo                           |
+| `atencao`                 | `#FBBF24` | aviso que não é erro                                |
+| `atencaoSuave`            | `#2A2210` | fundo de aviso de atenção                           |
 
-Contraste (WCAG) conferido: todo texto ≥ 4,5:1 sobre o fundo em que aparece (texto 15:1; secundário 5,9:1; primária 7,2:1; perigo 6,5:1 claro / 7,2:1 escuro; textos de alerta ≥ 5,3:1). `bordaCampo` ≥ 3:1 (componente de interface). `borda` é decorativa e não carrega informação.
+Cores por tipo de item (`coresCategoria`, ícone em círculo): Conta Fixa azul `#60A5FA`, Assinatura roxo `#A78BFA`, Compra Parcelada laranja `#FB923C`, Cartão ciano `#22D3EE`, Dízimo rosa `#F472B6`, Salário/Disponível menta. O avatar de Pessoa escolhe uma delas pelo nome (`categoriaDoNome`).
 
-### Espaço, raio, tamanho
+Fundo e superfícies são cinzas neutros (sem matiz); o verde-menta aparece só como destaque (valor principal, botão primário, aba ativa, positivos).
 
-- Espaço (dp): `xxs 4`, `xs 8`, `sm 12`, `md 16`, `lg 24`, `xl 32`. Margem lateral da tela 16; entre Cartões 16; dentro do Cartão 16 de padding e 12 entre linhas.
-- Raio: campo/alerta 10, Cartão 16, botão `pilula` (totalmente arredondado).
-- Alvo de toque: 48 dp (`ALVO_TOQUE`); campo de texto 56 de altura.
+**Login** é a única tela com fundo verde: gradiente `gradienteLogin` (`#10B981` → `#059669` → `#047857` → `#065F46`, 160°), com faixas diagonais de luz e texto branco. O botão é branco, em pílula, com texto `#064E3B`.
+
+Contraste (WCAG) conferido: todo texto ≥ 4,5:1 sobre o fundo em que aparece (texto ≥ 13,0:1; secundário ≥ 5,6:1; primária ≥ 7,4:1; perigo ≥ 5,2:1; atenção ≥ 8,6:1; branco do login ≥ 4,5:1 medido sobre o gradiente). Ícones e `bordaCampo` ≥ 3:1. Tabela completa em `docs/design/telas/README.md`.
+
+### Espaço, raio, tamanho, elevação
+
+- Espaço (dp): `xxs 4`, `xs 8`, `sm 12`, `md 16`, `lg 24`, `xl 32`. Margem lateral da tela 16; entre Cartões 16; dentro do Cartão 16 de padding e 12 entre itens.
+- Raio: campo 12, bloco 14, Cartão 20, botão `pilula` (totalmente arredondado).
+- Alvo de toque: 48 dp (`ALVO_TOQUE`); campo de texto 56 de altura; ícone de lista 40 (`ICONE_LISTA`).
+- Elevação: no escuro, a camada vem da cor da superfície (`fundo` → `superficie` → `superficieElevada`), não da sombra. Só o rodapé fixo tem sombra (`elevacao.flutuante`).
 - Largura máxima do conteúdo: 560 (web e tablet centralizam a coluna).
 
 ### Tipografia
 
-Fonte do sistema (Roboto no Android). Números com `fontVariant: ['tabular-nums']` para alinharem em coluna.
+Inter (`@expo-google-fonts/inter`, carregada em `src/app/_layout.tsx`). No React Native, cada peso é uma família (`fontes.regular`, `media`, `seminegrito`, `negrito`), então o peso vem da variante e não de `fontWeight`. Números usam `fontVariant: ['tabular-nums']`.
 
-| Variante     | Tamanho/linha | Peso | Uso                                 |
-| ------------ | ------------- | ---- | ----------------------------------- |
-| `destaque`   | 32/40         | 700  | valor do Disponível                 |
-| `titulo`     | 24/32         | 700  | título da tela ("Dezembro de 2026") |
-| `secao`      | 18/24         | 600  | título de Cartão                    |
-| `corpo`      | 16/24         | 400  | rótulo de linha                     |
-| `corpoForte` | 16/24         | 600  | botão, linha enfatizada             |
-| `valor`      | 16/24         | 600  | valor em reais numa linha           |
-| `campo`      | 20/28         | 600  | texto dentro de campo               |
-| `rotulo`     | 14/20         | 500  | rótulo de campo, sobretítulo        |
-| `legenda`    | 13/18         | 400  | detalhe, ajuda, erro de campo       |
+| Variante      | Tamanho/linha | Peso | Uso                                    |
+| ------------- | ------------- | ---- | -------------------------------------- |
+| `destaque`    | 40/48         | 700  | valor do Disponível                    |
+| `titulo`      | 26/32         | 700  | título da tela ("Dezembro de 2026")    |
+| `secao`       | 17/24         | 600  | título de Cartão                       |
+| `corpo`       | 16/24         | 400  | rótulo de linha                        |
+| `corpoForte`  | 16/24         | 600  | botão, nome de item                    |
+| `valor`       | 16/24         | 600  | valor em reais numa linha              |
+| `valorGrande` | 18/24         | 600  | valor de bloco do Resumo               |
+| `campo`       | 20/28         | 600  | texto dentro de campo                  |
+| `rotulo`      | 14/20         | 500  | rótulo de campo                        |
+| `sobretitulo` | 12/16         | 600  | "MÊS ATUAL", "DISPONÍVEL" (caixa alta) |
+| `legenda`     | 13/18         | 400  | detalhe, ajuda, erro de campo          |
 
-Fonte do sistema escala com a configuração do usuário até 1,6× (`maxFontSizeMultiplier`); layouts devem quebrar linha, nunca cortar.
+O texto escala com a configuração do usuário até 1,6× (`maxFontSizeMultiplier`). Os layouts devem quebrar linha, nunca cortar.
 
 ## 3. Dinheiro e percentual
 
@@ -105,39 +116,52 @@ Código puro em `src/lib/dinheiro.ts` (com testes). Nunca formate dinheiro à m�
 
 Contas Fixas, Assinaturas e Compras Parceladas seguem o mesmo padrão, cada uma num `Cartao`:
 
-- Cabeçalho: título da lista + `Botao variante="texto" titulo="Adicionar"` (`acao` do Cartão).
-- Linha = `LinhaValor` tocável (`aoPressionar`), com `dicaAcessibilidade="Editar <nome>"`: nome à esquerda, detalhe abaixo, valor à direita.
-  - Conta Fixa: valor total; detalhe "Dividida com Gabriel · sua parte R$ 600,00" ou "Pausada". À esquerda, caixa "paga" (48 dp, `accessibilityRole="checkbox"`, `accessibilityState={{ checked }}`, rótulo "Paga: Aluguel"). Paga não risca nem apaga o texto.
-  - Assinatura: valor do Mês.
-  - Compra Parcelada: valor da Parcela; detalhe "Parcela 2 de 6" (na última: "Última parcela, 6 de 6").
-- Rodapé do Cartão: `LinhaValor` "Total" (não tocável, sem `enfase`); em Contas Fixas, "Total (sua parte)".
-- Ordem: a do campo `ordem` (ordem de cadastro). Sem reordenar por arraste na v1.
-- **Adicionar/editar**: abre uma rota de formulário em modal (`Stack.Screen options={{ presentation: 'modal' }}`), título "Nova Assinatura" / "Editar Netflix", campos empilhados, primeiro campo com `autoFocus`, `Salvar` no rodapé.
-- **Remover**: só no formulário de edição, `Botao variante="texto"` "Remover" ao fim do conteúdo (longe do Salvar). Tocar troca o rodapé por confirmação em linha: "Remover Netflix deste Mês?" com `Cancelar` (secundário) e `Remover` (perigo). Não usar `Alert.alert`: no react-native-web ele não faz nada.
+- **Cabeçalho**: ícone em círculo do tipo (32 px) + título da lista + `Botao variante="texto" icone="plus" titulo="Adicionar"` (`acao` do Cartão).
+- **Linha**: `LinhaValor` tocável (`aoPressionar`, `icone`), com `dicaAcessibilidade="Editar <nome>"`. O ícone do tipo (40 px) fica à esquerda; nome (`corpoForte`) e detalhe (`legenda`, secundário) no meio; valor à direita. Linha pressionada ganha `superficieAlternativa` com raio 14.
+  - **Conta Fixa** (`receipt-text-outline`, azul): componente próprio (`LinhaConta`). O valor total fica à direita do nome. O detalhe curto ocupa a largura toda numa linha: "Sua parte R$ 600,00 · Gabriel R$ 600,00", ou "Pausada". O leitor de tela ouve a versão longa ("Dividida com Gabriel, sua parte …, parte de Gabriel …"). À direita, o check circular "paga": 26 px, alvo de 48 dp, vazio com borda `bordaCampo` ou menta com visto; `accessibilityRole="checkbox"`, `accessibilityState={{ checked }}`, rótulo "Paga: Aluguel". É irmão do botão de editar, não aninhado. Paga não risca nem apaga o texto.
+  - **Assinatura** (`autorenew`, roxo): valor do Mês.
+  - **Compra Parcelada** (`credit-card-clock-outline`, laranja): valor da Parcela; detalhe "Parcela 2/6" (na última: "Última parcela, 6/6").
+- **Rodapé do Cartão**: `Divisoria` + `LinhaValor total` "Total" (rótulo secundário); em Contas Fixas, "Total (sua parte)" e, abaixo, "Acerto com Gabriel" com "A receber" (valor menta) ou "Recebido".
+- **Vazio**: legenda secundária dentro do Cartão ("Nenhuma Assinatura neste Mês."); o "Adicionar" continua no cabeçalho.
+- **Ordem**: a do campo `ordem` (ordem de cadastro). Sem reordenar por arraste na v1.
+
+### Formulários de item
+
+- Rota em modal (`presentation: 'modal'`). `Tela` com `icone` do tipo (círculo de 48 px) ao lado do título "Nova Assinatura" / "Editar Netflix".
+- Campos dentro de um `Cartao`, empilhados; o primeiro tem `autoFocus`. O campo tem fundo `campo`, borda `bordaCampo` de 1 px e, em foco, borda menta de 2 px.
+- **Conta Fixa**: Nome, Valor (ou "Valor total" quando dividida), `SeletorPessoa` e, com Pessoa, "Seu percentual" + bloco "Sua parte / Parte de Gabriel" (`superficieElevada`).
+- **SeletorPessoa**: um campo que abre a lista em linha (`radiogroup`). Cada opção tem avatar (inicial colorida) ou o ícone "Sem divisão", e um visto menta na escolhida.
+- **Compra Parcelada**: Nome, Valor da Parcela, "Parcela atual" **de** "Total de Parcelas" lado a lado, e barra de progresso com "Faltam N depois desta" / "Última parcela".
+- **Rodapé fixo** (`RodapeSalvar`): `Salvar` largo e `Cancelar` (texto) centralizado abaixo.
+- **Remover**: só no formulário de edição, `BotaoRemover` (texto vermelho com lixeira) ao fim do conteúdo, longe do Salvar. Tocar troca o rodapé pela `ConfirmacaoRemocao`: pergunta "Remover Netflix deste Mês?" e dois botões lado a lado, `Cancelar` (secundário) e `Remover` (perigo). Não usar `Alert.alert`: no react-native-web ele não faz nada.
 
 ## 6. Alerta e destaque
 
-Componente `Aviso`, entre o título e o Resumo, nesta ordem:
+Componente `Aviso`: faixa com raio 14, fundo suave do tom, borda de 1 px do tom a 25% e ícone à esquerda. Fica entre o título e o Resumo, nesta ordem:
 
-1. **Teto do Cartão estourado** — `tom="perigo"`, título "Cartão acima do teto", mensagem "O Gasto no Cartão passou o Teto do Cartão em R$ 112,30." Anunciado pelo leitor de tela (`accessibilityRole="alert"`, live region). Some quando volta ao teto.
-2. **Acerto pendente** — um por Pessoa com Acerto > 0 não recebido: `tom="destaque"`, título "A receber de Gabriel: R$ 765,35", com `Botao variante="secundario"` "Marcar como recebido". Recebido → o destaque some; o estado fica visível no rodapé do Cartão de Contas Fixas ("Acerto com Gabriel: R$ 765,35 · recebido").
+1. **Teto do Cartão estourado**: `tom="perigo"` (ícone `alert-circle`), título "Cartão acima do teto", mensagem "O Gasto no Cartão passou o Teto do Cartão em R$ 112,30." É anunciado pelo leitor de tela (`accessibilityRole="alert"`, live region) e some quando o Gasto volta ao teto. A barra do Cartão e o Gasto ficam vermelhos.
+2. **Acerto pendente**: um por Pessoa com Acerto > 0 não recebido. `tom="destaque"` (ícone `hand-coin`), título "A receber de Gabriel: R$ 765,35" e `Botao variante="secundario" icone="check"` "Marcar como recebido". Depois de recebido, o destaque some; o estado continua visível no rodapé do Cartão de Contas Fixas.
 
-`tom="atencao"` fica para avisos que não são erro (ex.: editando um Mês anterior).
+`tom="atencao"` (ícone `information`) fica para avisos que não são erro (ex.: editando um Mês anterior).
 
 ## 7. Mês Atual e Mês anterior
 
-- Título: sobretítulo "Mês Atual" + "Dezembro de 2026". Um Mês aberto pelo Histórico usa a mesma tela, sobretítulo "Mês anterior" e um `Aviso tom="atencao"` "Alterações aqui não mudam outros Meses."
-- **Resumo** (um Cartão): Disponível em `enfase` primeiro; depois, na ordem da conta, Salário, Contas Fixas ("sua parte"), Teto do Cartão ("35% do Salário"), Dízimo ("5% do Salário"); uma divisória e o bloco do cartão: Gasto no Cartão ("30% do Teto"), Investimento.
-- **Editar Salário e percentuais**: `Botao variante="texto"` "Editar" no cabeçalho do Resumo. Em edição, o topo do Cartão vira `CampoDinheiro` Salário + dois `CampoPercentual` lado a lado (Dízimo, Investimento), e as linhas logo abaixo continuam visíveis e atualizando enquanto o teclado está aberto. "Concluir" volta ao modo leitura.
-- **Abrir Mês**: só no Mês Atual, ao fim da tela, depois das listas: `Botao variante="secundario"` "Abrir Janeiro de 2027". Confirmação em linha explicando o que acontece ("Copia Salário, percentuais, Contas Fixas e Assinaturas; avança as Parcelas; Compras Parceladas quitadas não entram."). Não fica no rodapé fixo: é uma ação mensal, não deve ser tocada por engano.
+- **Título**: sobretítulo em caixa alta e menta "MÊS ATUAL" + "Dezembro de 2026".
+- **Resumo** (um Cartão, sem título): rótulo "DISPONÍVEL" com `Editar` (lápis) à direita; o valor em `destaque` (40 px, menta; negativo em vermelho com "-"); abaixo, a grade 2×2 de `Bloco` na ordem da conta: Salário (menta), Contas Fixas "sua parte" (azul), Teto do Cartão "35% do Salário" (ciano) e Dízimo "5% do Salário" (rosa). A grade vira uma coluna quando a fonte cresce.
+- **Cartão** (Cartão próprio, ícone ciano): "Gasto no Cartão" com o valor, "de R$ 1.222,20" (Teto), `BarraProgresso` (menta; vermelha acima do teto) e "30% do Teto"; abaixo, a linha Investimento "o que sobra do Teto".
+- **Editar Salário e percentuais**: o Cartão do Resumo vira "Salário e percentuais", com `Concluir`. Traz `CampoDinheiro` Salário, dois `CampoPercentual` lado a lado (Dízimo, Investimento), a legenda "Salvando…" / "Salvo" e, abaixo de uma divisória, o Disponível e os blocos atualizando a cada tecla.
+- Depois do Resumo vêm as listas: Contas Fixas, Assinaturas e Compras Parceladas.
+- **Abrir Mês**: só no Mês Atual, ao fim da tela, `Botao variante="secundario" expandido icone="calendar-arrow-right"` "Abrir Janeiro de 2027". A confirmação em linha é um Cartão "Abrir Janeiro de 2027?" com a explicação ("Copia Salário, percentuais, Contas Fixas e Assinaturas; avança as Parcelas; Compras Parceladas quitadas não entram."), uma grade de contagens (Contas Fixas, Assinaturas, Parcelas avançadas, Quitadas), a nota sobre pagas/Acertos e `Cancelar` + `Abrir Mês`. Não fica no rodapé fixo: é uma ação mensal e não deve ser tocada por engano.
+- **Mês anterior** (aberto pelo Histórico): mesma tela, com `Tela voltar` ("‹ Histórico") acima do título, sobretítulo "MÊS ANTERIOR" e `Aviso tom="atencao"` "Alterações aqui não mudam outros Meses." Sem Abrir Mês.
 
 ## 8. Navegação
 
-- Barra de abas inferior (`Tabs` do expo-router) com três abas: **Mês** (Mês Atual), **Histórico**, **Pessoas**. Rótulo sempre visível + ícone (`@expo/vector-icons`, MaterialCommunityIcons: `calendar-month`, `history`, `account-multiple`). Entra quando a segunda aba existir; até lá a área logada é só a tela do Mês.
-- Histórico: lista de Meses (mais recente primeiro), cada linha "dez/2026" com Disponível à direita e detalhe com Salário, Contas Fixas, Gasto no Cartão e Investimento; tocar empilha a tela do Mês (com voltar).
-- Pessoas: lista + "Adicionar"; ao fim, seção "Conta" com o e-mail e "Sair". Até a aba existir, "Sair" fica no rodapé da tela do Mês como `Botao variante="texto"`.
-- Formulários de item abrem como modal sobre a aba; o botão voltar do Android fecha o modal sem salvar.
-- Sugestão de rotas: `(app)/(abas)/_layout.tsx` (Tabs) com `index.tsx`, `historico.tsx`, `pessoas.tsx`; `(app)/mes/[id].tsx` para Mês anterior; `(app)/<item>/...` para formulários.
+- **Barra de abas inferior** (`Tabs` do expo-router), fundo `superficie`, 72 de altura. Três abas: **Mês** (`calendar-month`), **Histórico** (`history`) e **Pessoas** (`account-multiple`). O rótulo fica sempre visível (12 px, 600). A aba ativa tem o ícone menta sobre uma pílula `primariaSuave` e o rótulo em `texto`; as inativas ficam em `textoSecundario`. Sem botão de ação central.
+- **Histórico**: um Cartão tocável por Mês, do mais recente para o mais antigo. Cada um traz um selo "dez / 2026", "Dezembro de 2026" (com a etiqueta "Atual" no Mês Atual), "Disponível R$ …" (menta) na mesma linha em todos os Meses, uma seta e, abaixo de uma divisória, Salário, Contas Fixas, Gasto no Cartão e Investimento em duas colunas. Tocar empilha a tela do Mês.
+- **Pessoas**: um Cartão com as Pessoas (avatar com a inicial, nome e seta) e a linha "Adicionar Pessoa" (círculo menta com +); outro Cartão "Conta" com o avatar, o e-mail e `Sair`.
+- **Formulários de item** abrem como modal sobre a aba. O botão voltar do Android fecha o modal sem salvar.
+- **Login**: a única tela verde. Gradiente `gradienteLogin` com faixas diagonais de luz, a marca F (`MarcaF`), "FinanceApp", a frase "Planeje seu mês: contas, cartão, investimento e quanto sobra livre." e o botão branco em pílula "Entrar com Google", com o "G" em quatro cores.
+- **Rotas**: `(app)/(abas)/_layout.tsx` (Tabs) com `index.tsx`, `historico.tsx` e `pessoas.tsx`; `(app)/mes/[id].tsx` para o Mês do Histórico (sem cabeçalho nativo); `(app)/<item>` para os formulários.
 
 ## 9. Acessibilidade
 
@@ -155,152 +179,134 @@ Componente `Aviso`, entre o título e o Resumo, nesta ordem:
 
 Em `src/components/` (cada um importado pelo arquivo: `@/components/Botao`):
 
-| Componente        | Para quê                                                               |
-| ----------------- | ---------------------------------------------------------------------- |
-| `tema.ts`         | tokens e `useCores()`                                                  |
-| `Tela`            | área segura, rolagem, coluna de 560, título/sobretítulo, `rodape` fixo |
-| `Texto`           | todo texto; `variante` (tipografia) e `tom` (cor)                      |
-| `Cartao`          | superfície com `titulo` e `acao` no cabeçalho                          |
-| `ValorBRL`        | valor formatado; negativo em `perigo`                                  |
-| `LinhaValor`      | rótulo + detalhe à esquerda, valor à direita; `enfase`, `aoPressionar` |
-| `Botao`           | `primario`, `secundario`, `texto`, `perigo`; `carregando`, `expandido` |
-| `Aviso`           | alerta/destaque com ações em `children`                                |
-| `Estado`          | carregando, vazio, erro                                                |
-| `CampoDinheiro`   | entrada em centavos → `aoMudar(centavos)`                              |
-| `CampoPercentual` | entrada de percentual → `aoMudar(numero)`                              |
-| `MolduraCampo`    | base dos campos (rótulo, prefixo/sufixo, ajuda/erro, foco)             |
+| Componente              | Para quê                                                                                       |
+| ----------------------- | ---------------------------------------------------------------------------------------------- |
+| `tema.ts`               | tokens, `useCores()`, `coresCategoria`, `categoriaDoNome`, `gradienteLogin`, `fontes`          |
+| `Tela`                  | área segura, rolagem, coluna de 560, sobretítulo/título, `icone`, `voltar`, `rodape` fixo      |
+| `Texto`                 | todo texto; `variante` (tipografia) e `tom` (cor)                                              |
+| `Cartao`, `Divisoria`   | superfície com `titulo`, `icone` e `acao` no cabeçalho; divisória decorativa                   |
+| `Icone`, `IconeCirculo` | ícone MaterialCommunityIcons (decorativo); ícone colorido em círculo por categoria             |
+| `Avatar`                | inicial do nome num círculo colorido (Pessoas)                                                 |
+| `MarcaF`                | marca do app (SVG); fonte em `assets/images/marca-f.svg`                                       |
+| `ValorBRL`              | valor formatado; negativo em `perigo`                                                          |
+| `LinhaValor`            | ícone + rótulo/detalhe à esquerda, valor à direita; `enfase`, `total`, `aoPressionar`          |
+| `Bloco`, `GradeBlocos`  | número do Resumo com ícone, em grade 2×2                                                       |
+| `BarraProgresso`        | barra decorativa (o número sempre aparece em texto ao lado)                                    |
+| `Botao`                 | `primario`, `secundario`, `texto`, `textoPerigo`, `perigo`; `icone`, `carregando`, `expandido` |
+| `RodapeFormulario`      | `RodapeSalvar`, `ConfirmacaoRemocao`, `BotaoRemover`                                           |
+| `Aviso`                 | alerta/destaque com ícone e ações em `children`                                                |
+| `Estado`                | carregando, vazio (com `icone`), erro                                                          |
+| `CampoDinheiro`         | entrada em centavos → `aoMudar(centavos)`                                                      |
+| `CampoPercentual`       | entrada de percentual → `aoMudar(numero)`                                                      |
+| `MolduraCampo`          | base dos campos (rótulo, prefixo/sufixo, ajuda/erro, foco)                                     |
 
-Ainda não existem (criar quando a issue precisar, seguindo este documento): caixa "paga", confirmação em linha, seletor de mês do formulário "Criar primeiro Mês" (setas ‹ › de 48 dp, sem lib de calendário).
+### Estados de tela
+
+- **Carregando**: indicador menta centralizado + "Carregando…".
+- **Vazio**: círculo menta de 64 px com ícone (padrão `calendar-plus`), título, uma frase e a ação ("Criar primeiro Mês").
+- **Erro**: círculo vermelho de 64 px com `wifi-off`, título vermelho "Não foi possível carregar", "Confira a conexão e tente de novo." e `Tentar de novo`.
+
+### Ícone do app
+
+`assets/images/marca-f.svg` é a fonte. `scripts/gerar-icones.mjs` (sharp) desenha o F branco sobre o gradiente do login e gera `icon.png`, `android-icon-{background,foreground,monochrome}.png`, `favicon.png` e `splash-icon.png`. Para gerar de novo: `npm i --no-save sharp@0.34.3 && node scripts/gerar-icones.mjs` (ou `SHARP_PATH=<sharp instalado fora do projeto> node scripts/gerar-icones.mjs`). O fundo do adaptive icon e do splash é `#047857`.
 
 ## 11. Wireframes
 
-### Criar primeiro Mês (#4, substitui "Nenhum Mês ainda")
+Capturas reais de todas as telas, a 390 px: [`docs/design/telas/`](design/telas/README.md).
+
+### Mês Atual
 
 ```
 +--------------------------------------+
-| Bem-vindo                            |
-| Criar primeiro Mês                   |
-|                                      |
-| +- Mês ----------------------------+ |
-| |  [ < ]   Dezembro de 2026  [ > ] | |  padrão: mês atual do calendário
-| +----------------------------------+ |
-|                                      |
-| +- Salário e percentuais ----------+ |
-| | Salário                          | |
-| | +------------------------------+ | |
-| | | R$ 3.492,00                  | | |  autoFocus, teclado numérico
-| | +------------------------------+ | |
-| | Dízimo          Investimento     | |
-| | +-----------+   +-------------+  | |
-| | | 5       % |   | 35        % |  | |
-| | +-----------+   +-------------+  | |
-| | Padrão: 5%      Padrão: 35%      | |
-| +----------------------------------+ |
-|                                      |
-| +- Prévia -------------------------+ |  atualiza a cada tecla
-| | Disponível          R$ 2.095,20  | |
-| | Teto do Cartão      R$ 1.222,20  | |
-| |   35% do Salário                 | |
-| | Dízimo                R$ 174,60  | |
-| |   5% do Salário                  | |
-| +----------------------------------+ |
-+--------------------------------------+
-| [          Criar Mês             ]   |  rodapé fixo; desabilitado com
-|                Sair                  |  Salário R$ 0,00 ou % inválido
-+--------------------------------------+
-```
-
-### Mês Atual na #4
-
-```
-+--------------------------------------+
-| Mês Atual                            |
+| MÊS ATUAL                            |  sobretítulo menta
 | Dezembro de 2026                     |
 |                                      |
-| +- Resumo ---------------- Editar -+ |
-| | Disponível                       | |
-| |                    R$ 2.095,20   | |  destaque 32, primária
-| | Salário             R$ 3.492,00  | |
-| | Teto do Cartão      R$ 1.222,20  | |
-| |   35% do Salário                 | |
-| | Dízimo                R$ 174,60  | |
-| |   5% do Salário                  | |
+| (!) Cartão acima do teto             |  só se estourado (perigo)
+|     O Gasto no Cartão passou ...     |
+| ($) A receber de Gabriel: R$ 765,35  |  destaque, enquanto pendente
+|     ( ✓ Marcar como recebido )       |
+|                                      |
 | +----------------------------------+ |
-+--------------------------------------+
-|                Sair                  |  até existir a aba Pessoas
-+--------------------------------------+
-
-Tocar "Editar":
-
-| +- Resumo -------------- Concluir -+ |
-| | Salário                          | |
-| | | R$ 3.492,00                  | | |
-| | Dízimo          Investimento     | |
-| | | 5       % |   | 35        % |  | |
-| | Salvo                            | |  Salvando… / Salvo / erro
+| | DISPONÍVEL             ✎ Editar  | |
+| | R$ 1.286,95                      | |  40 px, menta
+| | +-------------+ +-------------+  | |
+| | | ● Salário   | | ● Contas F. |  | |  blocos 2×2
+| | | R$ 3.492,00 | | R$ 808,25   |  | |
+| | +-------------+ +-------------+  | |
+| | | ● Teto      | | ● Dízimo    |  | |
+| | | R$ 1.222,20 | | R$ 174,60   |  | |
+| | +-------------+ +-------------+  | |
+| +----------------------------------+ |
+| +- ● Cartão -----------------------+ |
+| | Gasto no Cartão                  | |
+| | R$ 366,77  de R$ 1.222,20        | |
+| | [██████░░░░░░░░░░░░░░░░░░░░░░░]  | |  menta; vermelha se estourar
+| | 30% do Teto                      | |
+| | ● Investimento        R$ 855,43  | |
+| +----------------------------------+ |
+| +- ● Contas Fixas ------ + Adicionar+ |
+| | ● Aluguel     R$ 1.200,00   (✓)  | |  check de paga à direita
+| |   Sua parte R$ 600,00 · Gabriel R$ 600,00
+| | ● Luz           R$ 177,10   ( )  | |
 | | -------------------------------- | |
-| | Disponível          R$ 2.095,20  | |  muda a cada tecla
-| | Teto do Cartão      R$ 1.222,20  | |
-| | Dízimo                R$ 174,60  | |
-| +----------------------------------+ |
-```
-
-### Mês Atual na v1 completa
-
-```
-+--------------------------------------+
-| Mês Atual                            |
-| Dezembro de 2026                     |
-|                                      |
-| |! Cartão acima do teto            | |  só se estourado (perigo)
-| |  O Gasto no Cartão passou o Teto | |
-| |  do Cartão em R$ 112,30.         | |
-|                                      |
-| |  A receber de Gabriel: R$ 765,35 | |  destaque, enquanto pendente
-| |  ( Marcar como recebido )        | |
-|                                      |
-| +- Resumo ---------------- Editar -+ |
-| | Disponível          R$ 1.286,95  | |
-| | Salário             R$ 3.492,00  | |
-| | Contas Fixas          R$ 808,25  | |
-| |   sua parte                      | |
-| | Teto do Cartão      R$ 1.222,20  | |
-| |   35% do Salário                 | |
-| | Dízimo                R$ 174,60  | |
-| |   5% do Salário                  | |
-| | -------------------------------- | |
-| | Gasto no Cartão       R$ 366,77  | |
-| |   30% do Teto                    | |
-| | Investimento          R$ 855,43  | |  negativo: -R$ ... em vermelho
-| +----------------------------------+ |
-|                                      |
-| +- Contas Fixas --------- Adicionar + |
-| | [x] Aluguel         R$ 1.200,00  | |
-| |     Dividida com Gabriel ·       | |
-| |     sua parte R$ 600,00          | |
-| | [ ] Luz               R$ 177,10  | |
-| | [ ] Academia            R$ 0,00  | |
-| |     Pausada                      | |
 | | Total (sua parte)     R$ 808,25  | |
-| | Acerto com Gabriel: R$ 765,35    | |
+| | Acerto com Gabriel    R$ 765,35  | |
 | +----------------------------------+ |
-|                                      |
-| +- Assinaturas ---------- Adicionar + |
-| | Netflix                R$ 25,90  | |
-| | ChatGPT               R$ 107,54  | |
+| +- ● Assinaturas ------- + Adicionar+ |
+| | ● Netflix              R$ 25,90  | |
 | | Total                 R$ 154,44  | |
 | +----------------------------------+ |
-|                                      |
-| +- Compras Parceladas --- Adicionar + |
-| | Carregador             R$ 41,50  | |
-| |   Parcela 2 de 6                 | |
-| | Wepink                 R$ 17,94  | |
-| |   Última parcela, 6 de 6         | |
+| +- ● Compras Parceladas  + Adicionar+ |
+| | ● Carregador           R$ 41,50  | |
+| |   Parcela 2/6                    | |
 | | Total                 R$ 212,33  | |
 | +----------------------------------+ |
-|                                      |
-| ( Abrir Janeiro de 2027 )            |  secundário, com confirmação
+| ( 📅 Abrir Janeiro de 2027 )          |  secundário, largo
 +--------------------------------------+
-|   [Mês]      Histórico     Pessoas   |  abas
+|  [Mês]       Histórico      Pessoas  |  pílula menta na ativa
++--------------------------------------+
+```
+
+### Criar primeiro Mês
+
+```
++--------------------------------------+
+| BEM-VINDO                            |
+| Criar primeiro Mês                   |
+| +- ● Mês --------------------------+ |
+| |  (‹)   Dezembro de 2026    (›)   | |  setas circulares de 48 dp
+| +----------------------------------+ |
+| +- ● Salário e percentuais --------+ |
+| | Salário   [R$ 3.492,00         ] | |  autoFocus
+| | Dízimo [5    %]  Invest. [35  %] | |
+| | Padrão: 5%       Padrão: 35%     | |
+| +----------------------------------+ |
+| +- ● Prévia -----------------------+ |  atualiza a cada tecla
+| | DISPONÍVEL  R$ 2.095,20          | |
+| | blocos Teto do Cartão e Dízimo   | |
+| +----------------------------------+ |
++--------------------------------------+
+| [            Criar Mês           ]   |  desabilitado com Salário 0
++--------------------------------------+
+```
+
+### Formulário de item (Conta Fixa dividida)
+
+```
++--------------------------------------+
+| (●) Editar Aluguel                   |  ícone do tipo, 48 px
+| +----------------------------------+ |
+| | Nome          [Aluguel         ] | |
+| | Valor total   [R$ 1.200,00     ] | |
+| | Dividir com uma Pessoa           | |
+| | [ (G) Gabriel               ⌄  ] | |  abre a lista em linha
+| | Seu percentual [50           %]  | |
+| | | Sua parte   | Parte de Gabriel | |
+| | | R$ 600,00   | R$ 600,00        | |
+| +----------------------------------+ |
+| 🗑 Remover                            |  texto vermelho
++--------------------------------------+
+| [             Salvar             ]   |
+|               Cancelar               |
 +--------------------------------------+
 ```

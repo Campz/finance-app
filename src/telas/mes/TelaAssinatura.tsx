@@ -1,15 +1,18 @@
 import { usePreventRemove } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
 
 import { Aviso } from '@/components/Aviso';
 import { Botao } from '@/components/Botao';
 import { CampoDinheiro } from '@/components/CampoDinheiro';
+import { Cartao } from '@/components/Cartao';
 import { Estado } from '@/components/Estado';
 import { MolduraCampo } from '@/components/MolduraCampo';
+import {
+  BotaoRemover,
+  ConfirmacaoRemocao,
+  RodapeSalvar,
+} from '@/components/RodapeFormulario';
 import { Tela } from '@/components/Tela';
-import { Texto } from '@/components/Texto';
-import { espaco } from '@/components/tema';
 import {
   atualizarAssinatura,
   buscarAssinatura,
@@ -136,81 +139,58 @@ function Formulario({
 
   const rodape =
     confirmando && assinatura ? (
-      <>
-        <Texto variante="corpoForte">
-          Remover {assinatura.nome} deste Mês?
-        </Texto>
-        <View style={estilos.acoes}>
-          <Botao
-            titulo="Cancelar"
-            variante="secundario"
-            desabilitado={processando}
-            aoPressionar={() => {
-              definirErro(undefined);
-              definirConfirmando(false);
-            }}
-          />
-          <Botao
-            titulo="Remover"
-            variante="perigo"
-            carregando={processando}
-            aoPressionar={() =>
-              gravar(
-                () => removerAssinatura(userId, mesId, assinatura.id),
-                'Não foi possível remover',
-              )
-            }
-          />
-        </View>
-      </>
+      <ConfirmacaoRemocao
+        pergunta={`Remover ${assinatura.nome} deste Mês?`}
+        ocupado={processando}
+        aoCancelar={() => {
+          definirErro(undefined);
+          definirConfirmando(false);
+        }}
+        aoRemover={() =>
+          gravar(
+            () => removerAssinatura(userId, mesId, assinatura.id),
+            'Não foi possível remover',
+          )
+        }
+      />
     ) : (
-      <>
-        <Botao
-          titulo="Salvar"
-          expandido
-          desabilitado={!nome.trim() || valorInvalido}
-          carregando={processando}
-          aoPressionar={salvar}
-        />
-        <View style={estilos.acoes}>
-          <Botao
-            titulo="Cancelar"
-            variante="texto"
-            desabilitado={processando}
-            aoPressionar={aoFechar}
-          />
-        </View>
-      </>
+      <RodapeSalvar
+        aoSalvar={salvar}
+        aoCancelar={aoFechar}
+        carregando={processando}
+        desabilitado={!nome.trim() || valorInvalido}
+      />
     );
 
   return (
     <Tela
+      icone={{ nome: 'autorenew', categoria: 'assinatura' }}
       titulo={assinatura ? `Editar ${assinatura.nome}` : 'Nova Assinatura'}
       rodape={rodape}
     >
       {erro && <Aviso tom="perigo" titulo={erro} mensagem="Tente novamente." />}
-      <MolduraCampo
-        rotulo="Nome"
-        value={nome}
-        onChangeText={definirNome}
-        autoFocus
-        editable={!processando && !confirmando}
-      />
-      <CampoDinheiro
-        rotulo="Valor"
-        centavos={valorCentavos}
-        aoMudar={definirValor}
-        editable={!processando && !confirmando}
-        erro={
-          valorInvalido
-            ? `Informe um valor de até ${formatarBRL(VALOR_MAXIMO_ASSINATURA_CENTAVOS)}.`
-            : undefined
-        }
-      />
+      <Cartao>
+        <MolduraCampo
+          rotulo="Nome"
+          value={nome}
+          onChangeText={definirNome}
+          autoFocus
+          editable={!processando && !confirmando}
+        />
+        <CampoDinheiro
+          rotulo="Valor"
+          centavos={valorCentavos}
+          aoMudar={definirValor}
+          editable={!processando && !confirmando}
+          erro={
+            valorInvalido
+              ? `Informe um valor de até ${formatarBRL(VALOR_MAXIMO_ASSINATURA_CENTAVOS)}.`
+              : undefined
+          }
+        />
+      </Cartao>
       {assinatura && !confirmando && (
-        <Botao
-          variante="texto"
-          titulo="Remover"
+        <BotaoRemover
           desabilitado={processando}
           aoPressionar={() => {
             definirErro(undefined);
@@ -221,12 +201,3 @@ function Formulario({
     </Tela>
   );
 }
-
-const estilos = StyleSheet.create({
-  acoes: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'center',
-    gap: espaco.xs,
-  },
-});

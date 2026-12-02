@@ -19,7 +19,7 @@ Versões verificadas em 2026-12-01 (npm `latest`). Fixe exatamente as versões a
 
 - Criação: `npx create-expo-app@5.0.0 . --template default@sdk-58`, depois `npm run reset-project` e apague o script de reset e os componentes de exemplo.
 - Dependências nativas sempre com `npx expo install <pacote>`, para casar com o SDK.
-- `app.json`: `name` "Controle de Gastos", `slug` `finance-app`, `scheme` `financeapp`, `android.package` `com.campz.financeapp`, `web.output` `"single"` (SPA estática para a Vercel; o template vem com `"server"`, troque). Manter `typedRoutes` ligado.
+- `app.json`: `name` "FinanceApp", `slug` `finance-app`, `scheme` `financeapp`, `android.package` `com.campz.financeapp`, `web.output` `"single"` (SPA estática para a Vercel; o template vem com `"server"`, troque). Manter `typedRoutes` ligado.
 - Estrutura (código em `src/`, alias `@/*` → `src/*`, como no template):
 
 ```

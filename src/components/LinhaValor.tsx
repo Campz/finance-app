@@ -2,9 +2,10 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { formatarBRL } from '@/lib/dinheiro';
 
+import { IconeCirculo, type NomeIcone } from './Icone';
 import { Texto, type TomTexto } from './Texto';
 import { ValorBRL } from './ValorBRL';
-import { ALVO_TOQUE, espaco, useCores } from './tema';
+import { ALVO_TOQUE, espaco, raio, useCores, type Categoria } from './tema';
 
 type Props = {
   rotulo: string;
@@ -23,6 +24,10 @@ type Props = {
   aoPressionar?: () => void;
   /** Descrição da ação para o leitor de tela (ex.: "Editar Netflix"). */
   dicaAcessibilidade?: string;
+  /** Ícone colorido em círculo à esquerda (tipo do item). */
+  icone?: { nome: NomeIcone; categoria: Categoria };
+  /** Linha de total: rótulo e valor secundários, sem ícone. */
+  total?: boolean;
 };
 
 /** Rótulo à esquerda, valor em reais alinhado à direita. */
@@ -36,6 +41,8 @@ export function LinhaValor({
   tom,
   aoPressionar,
   dicaAcessibilidade,
+  icone,
+  total,
 }: Props) {
   const cores = useCores();
   const valorFalado =
@@ -46,8 +53,14 @@ export function LinhaValor({
 
   const conteudo = (
     <>
+      {icone && <IconeCirculo nome={icone.nome} categoria={icone.categoria} />}
       <View style={!empilhada && estilos.textos}>
-        <Texto variante={enfase ? 'corpoForte' : 'corpo'}>{rotulo}</Texto>
+        <Texto
+          variante={enfase || (icone && !total) ? 'corpoForte' : 'corpo'}
+          tom={total ? 'secundario' : 'padrao'}
+        >
+          {rotulo}
+        </Texto>
         {detalhe && (
           <Texto variante="legenda" tom="secundario">
             {detalhe}
@@ -70,19 +83,15 @@ export function LinhaValor({
     </>
   );
 
-  if (!aoPressionar) {
-    return (
-      <View
-        style={[estilos.linha, empilhada && estilos.empilhada]}
-        accessible
-        accessibilityLabel={rotuloAcessivel}
-      >
-        {conteudo}
-      </View>
-    );
-  }
-
-  return (
+  const linha = !aoPressionar ? (
+    <View
+      style={[estilos.linha, empilhada && estilos.empilhada]}
+      accessible
+      accessibilityLabel={rotuloAcessivel}
+    >
+      {conteudo}
+    </View>
+  ) : (
     <Pressable
       onPress={aoPressionar}
       accessibilityRole="button"
@@ -91,6 +100,7 @@ export function LinhaValor({
       android_ripple={{ color: cores.superficieAlternativa }}
       style={({ pressed }) => [
         estilos.linha,
+        estilos.tocavel,
         empilhada && estilos.empilhada,
         pressed && { backgroundColor: cores.superficieAlternativa },
       ]}
@@ -98,6 +108,8 @@ export function LinhaValor({
       {conteudo}
     </Pressable>
   );
+
+  return linha;
 }
 
 const estilos = StyleSheet.create({
@@ -110,4 +122,9 @@ const estilos = StyleSheet.create({
   textos: { flex: 1 },
   empilhada: { flexDirection: 'column', alignItems: 'stretch', gap: 0 },
   valor: { textAlign: 'right' },
+  tocavel: {
+    marginHorizontal: -espaco.xs,
+    paddingHorizontal: espaco.xs,
+    borderRadius: raio.bloco,
+  },
 });

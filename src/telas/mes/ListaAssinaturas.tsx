@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 
 import { Botao } from '@/components/Botao';
-import { Cartao } from '@/components/Cartao';
+import { Cartao, Divisoria } from '@/components/Cartao';
 import { LinhaValor } from '@/components/LinhaValor';
 import { Texto } from '@/components/Texto';
 import { totalAssinaturas, type Assinatura } from '@/orcamento';
@@ -23,10 +23,12 @@ export function ListaAssinaturas({
   return (
     <Cartao
       titulo="Assinaturas"
+      icone={{ nome: 'autorenew', categoria: 'assinatura' }}
       acao={
         <Botao
           variante="texto"
           titulo="Adicionar"
+          icone="plus"
           aoPressionar={() => abrirFormulario()}
         />
       }
@@ -41,11 +43,17 @@ export function ListaAssinaturas({
           key={id}
           rotulo={nome}
           centavos={valorCentavos}
+          icone={{ nome: 'autorenew', categoria: 'assinatura' }}
           aoPressionar={() => abrirFormulario(id)}
           dicaAcessibilidade={`Editar ${nome}`}
         />
       ))}
-      <LinhaValor rotulo="Total" centavos={totalAssinaturas(assinaturas)} />
+      <Divisoria />
+      <LinhaValor
+        rotulo="Total"
+        centavos={totalAssinaturas(assinaturas)}
+        total
+      />
     </Cartao>
   );
 }

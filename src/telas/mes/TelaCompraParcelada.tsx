@@ -6,7 +6,14 @@ import { Aviso } from '@/components/Aviso';
 import { Botao } from '@/components/Botao';
 import { CampoDinheiro } from '@/components/CampoDinheiro';
 import { Estado } from '@/components/Estado';
+import { BarraProgresso } from '@/components/BarraProgresso';
+import { Cartao } from '@/components/Cartao';
 import { MolduraCampo } from '@/components/MolduraCampo';
+import {
+  BotaoRemover,
+  ConfirmacaoRemocao,
+  RodapeSalvar,
+} from '@/components/RodapeFormulario';
 import { Tela } from '@/components/Tela';
 import { Texto } from '@/components/Texto';
 import { espaco } from '@/components/tema';
@@ -114,6 +121,10 @@ function Formulario({
   const [concluido, definirConcluido] = useState(false);
   const [erro, definirErro] = useState<string>();
   const valorInvalido = valorParcelaCentavos > VALOR_MAXIMO_PARCELA_CENTAVOS;
+  const erroParcelas =
+    !parcelas && total.trim()
+      ? 'Informe números inteiros. A Parcela atual deve ficar entre 1 e o total.'
+      : undefined;
 
   usePreventRemove(processando, () => {});
   useEffect(() => {
@@ -148,98 +159,112 @@ function Formulario({
 
   const rodape =
     confirmando && compra ? (
-      <>
-        <Texto variante="corpoForte">Remover {compra.nome} deste Mês?</Texto>
-        <View style={estilos.acoes}>
-          <Botao
-            titulo="Cancelar"
-            variante="secundario"
-            desabilitado={processando}
-            aoPressionar={() => {
-              definirErro(undefined);
-              definirConfirmando(false);
-            }}
-          />
-          <Botao
-            titulo="Remover"
-            variante="perigo"
-            carregando={processando}
-            aoPressionar={() =>
-              gravar(
-                () => removerCompraParcelada(userId, mesId, compra.id),
-                'Não foi possível remover',
-              )
-            }
-          />
-        </View>
-      </>
+      <ConfirmacaoRemocao
+        pergunta={`Remover ${compra.nome} deste Mês?`}
+        ocupado={processando}
+        aoCancelar={() => {
+          definirErro(undefined);
+          definirConfirmando(false);
+        }}
+        aoRemover={() =>
+          gravar(
+            () => removerCompraParcelada(userId, mesId, compra.id),
+            'Não foi possível remover',
+          )
+        }
+      />
     ) : (
-      <>
-        <Botao
-          titulo="Salvar"
-          expandido
-          desabilitado={!nome.trim() || valorInvalido || !parcelas}
-          carregando={processando}
-          aoPressionar={salvar}
-        />
-        <View style={estilos.acoes}>
-          <Botao
-            titulo="Cancelar"
-            variante="texto"
-            desabilitado={processando}
-            aoPressionar={aoFechar}
-          />
-        </View>
-      </>
+      <RodapeSalvar
+        aoSalvar={salvar}
+        aoCancelar={aoFechar}
+        carregando={processando}
+        desabilitado={!nome.trim() || valorInvalido || !parcelas}
+      />
     );
 
   return (
     <Tela
+      icone={{
+        nome: 'credit-card-clock-outline',
+        categoria: 'compraParcelada',
+      }}
       titulo={compra ? `Editar ${compra.nome}` : 'Nova Compra Parcelada'}
       rodape={rodape}
     >
       {erro && <Aviso tom="perigo" titulo={erro} mensagem="Tente novamente." />}
-      <MolduraCampo
-        rotulo="Nome"
-        value={nome}
-        onChangeText={definirNome}
-        autoFocus
-        editable={!processando && !confirmando}
-      />
-      <CampoDinheiro
-        rotulo="Valor da Parcela"
-        centavos={valorParcelaCentavos}
-        aoMudar={definirValor}
-        editable={!processando && !confirmando}
-        erro={
-          valorInvalido
-            ? `Informe um valor de até ${formatarBRL(VALOR_MAXIMO_PARCELA_CENTAVOS)}.`
-            : undefined
-        }
-      />
-      <MolduraCampo
-        rotulo="Parcela atual"
-        value={atual}
-        onChangeText={definirAtual}
-        inputMode="numeric"
-        editable={!processando && !confirmando}
-      />
-      <MolduraCampo
-        rotulo="Total de Parcelas"
-        value={total}
-        onChangeText={definirTotal}
-        inputMode="numeric"
-        editable={!processando && !confirmando}
-        erro={
-          !parcelas && total.trim()
-            ? 'Informe números inteiros. A Parcela atual deve ficar entre 1 e o total.'
-            : undefined
-        }
-      />
+      <Cartao>
+        <MolduraCampo
+          rotulo="Nome"
+          value={nome}
+          onChangeText={definirNome}
+          autoFocus
+          editable={!processando && !confirmando}
+        />
+        <CampoDinheiro
+          rotulo="Valor da Parcela"
+          centavos={valorParcelaCentavos}
+          aoMudar={definirValor}
+          editable={!processando && !confirmando}
+          erro={
+            valorInvalido
+              ? `Informe um valor de até ${formatarBRL(VALOR_MAXIMO_PARCELA_CENTAVOS)}.`
+              : undefined
+          }
+        />
+        <View style={estilos.parcelas}>
+          <View style={estilos.campoParcela}>
+            <MolduraCampo
+              rotulo="Parcela atual"
+              value={atual}
+              onChangeText={definirAtual}
+              inputMode="numeric"
+              editable={!processando && !confirmando}
+            />
+          </View>
+          <Texto
+            variante="campo"
+            tom="secundario"
+            accessible={false}
+            style={estilos.de}
+          >
+            de
+          </Texto>
+          <View style={estilos.campoParcela}>
+            <MolduraCampo
+              rotulo="Total de Parcelas"
+              accessibilityHint={erroParcelas}
+              value={total}
+              onChangeText={definirTotal}
+              inputMode="numeric"
+              editable={!processando && !confirmando}
+            />
+          </View>
+        </View>
+        {erroParcelas ? (
+          <Texto
+            variante="legenda"
+            tom="perigo"
+            accessibilityLiveRegion="polite"
+          >
+            {erroParcelas}
+          </Texto>
+        ) : (
+          parcelas && (
+            <View style={estilos.progresso}>
+              <BarraProgresso
+                fracao={parcelas.parcelaAtual / parcelas.totalParcelas}
+              />
+              <Texto variante="legenda" tom="secundario">
+                {parcelas.parcelaAtual === parcelas.totalParcelas
+                  ? 'Última parcela'
+                  : `Faltam ${parcelas.totalParcelas - parcelas.parcelaAtual} depois desta`}
+              </Texto>
+            </View>
+          )
+        )}
+      </Cartao>
       {compra && !confirmando && (
-        <Botao
-          variante="texto"
-          titulo="Remover"
+        <BotaoRemover
           desabilitado={processando}
           aoPressionar={() => {
             definirErro(undefined);
@@ -252,10 +277,8 @@ function Formulario({
 }
 
 const estilos = StyleSheet.create({
-  acoes: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'center',
-    gap: espaco.xs,
-  },
+  parcelas: { flexDirection: 'row', alignItems: 'flex-end', gap: espaco.xs },
+  campoParcela: { flex: 1, minWidth: 0 },
+  de: { paddingBottom: espaco.md },
+  progresso: { gap: espaco.xs },
 });

@@ -1,5 +1,13 @@
+import {
+  Inter_400Regular,
+  Inter_500Medium,
+  Inter_600SemiBold,
+  Inter_700Bold,
+  useFonts,
+} from '@expo-google-fonts/inter';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { View } from 'react-native';
 
 import { ProvedorSessao, useSessao } from '@/auth/sessao';
 import { Estado } from '@/components/Estado';
@@ -49,9 +57,23 @@ function Rotas() {
 }
 
 export default function Layout() {
+  const cores = useCores();
+  // Sem a fonte, o texto apareceria em outra família e depois pularia.
+  // Se o carregamento falhar, segue com a fonte do sistema.
+  const [fontesProntas, erroFontes] = useFonts({
+    Inter_400Regular,
+    Inter_500Medium,
+    Inter_600SemiBold,
+    Inter_700Bold,
+  });
+
+  if (!fontesProntas && !erroFontes) {
+    return <View style={{ flex: 1, backgroundColor: cores.fundo }} />;
+  }
+
   return (
     <ProvedorSessao>
-      <StatusBar style="auto" />
+      <StatusBar style="light" />
       <Rotas />
     </ProvedorSessao>
   );

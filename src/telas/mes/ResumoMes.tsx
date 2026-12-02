@@ -1,10 +1,9 @@
 import { useRef, useState, type ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
 
 import { Aviso } from '@/components/Aviso';
 import { Botao } from '@/components/Botao';
+import { Divisoria } from '@/components/Cartao';
 import { Texto } from '@/components/Texto';
-import { useCores } from '@/components/tema';
 import { atualizarSalarioEPercentuais } from '@/dados/mes';
 import {
   calcularResumo,
@@ -55,7 +54,6 @@ function EdicaoResumo({
   const [concluindo, definirConcluindo] = useState(false);
   const salvo = useRef<Partial<SalarioEPercentuais>>(rascunho.valores);
   const fila = useRef(Promise.resolve(true));
-  const cores = useCores();
   const valores = { ...rascunho.valores, contasFixas, assinaturas, parcelas };
   const resumo = calcularResumo(valores);
   const temAlteracoes = CAMPOS.some(
@@ -117,6 +115,7 @@ function EdicaoResumo({
     <CartaoResumo
       resumo={resumo}
       destaques={destaquesAcerto}
+      titulo="Salário e percentuais"
       acao={
         <Botao
           variante="texto"
@@ -154,12 +153,7 @@ function EdicaoResumo({
           </Texto>
         )
       )}
-      <View
-        style={{
-          borderBottomColor: cores.borda,
-          borderBottomWidth: StyleSheet.hairlineWidth,
-        }}
-      />
+      <Divisoria />
       <LinhasResumo valores={valores} resumo={resumo} />
     </CartaoResumo>
   );
@@ -186,18 +180,21 @@ export function ResumoMes(props: Props) {
   const resumo = calcularResumo(valores);
 
   return (
-    <CartaoResumo
-      resumo={resumo}
-      destaques={props.destaquesAcerto}
-      acao={
-        <Botao
-          variante="texto"
-          titulo="Editar"
-          aoPressionar={() => mudarEdicao(true)}
-        />
-      }
-    >
-      <LinhasResumo valores={valores} resumo={resumo} mostrarSalario />
+    <CartaoResumo resumo={resumo} destaques={props.destaquesAcerto}>
+      <LinhasResumo
+        valores={valores}
+        resumo={resumo}
+        mostrarSalario
+        acao={
+          <Botao
+            variante="texto"
+            titulo="Editar"
+            icone="pencil-outline"
+            accessibilityLabel="Editar Salário e percentuais"
+            aoPressionar={() => mudarEdicao(true)}
+          />
+        }
+      />
     </CartaoResumo>
   );
 }

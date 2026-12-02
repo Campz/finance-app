@@ -1,6 +1,7 @@
 import type { PropsWithChildren } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
+import { IconeCirculo, type NomeIcone } from './Icone';
 import { Texto } from './Texto';
 import { espaco, useCores } from './tema';
 
@@ -8,13 +9,21 @@ type Props = PropsWithChildren<{
   tipo: 'carregando' | 'vazio' | 'erro';
   titulo: string;
   mensagem?: string;
+  /** Ícone do estado vazio (padrão: calendário com +). */
+  icone?: NomeIcone;
 }>;
 
 /**
  * Estado de uma tela ou seção sem conteúdo para mostrar.
  * `children` recebe a ação (ex.: "Tentar de novo", "Criar primeiro Mês").
  */
-export function Estado({ tipo, titulo, mensagem, children }: Props) {
+export function Estado({
+  tipo,
+  titulo,
+  mensagem,
+  icone = 'calendar-plus',
+  children,
+}: Props) {
   const cores = useCores();
 
   return (
@@ -25,6 +34,12 @@ export function Estado({ tipo, titulo, mensagem, children }: Props) {
     >
       {tipo === 'carregando' && (
         <ActivityIndicator size="large" color={cores.primaria} />
+      )}
+      {tipo === 'vazio' && (
+        <IconeCirculo nome={icone} categoria="primaria" tamanho={64} />
+      )}
+      {tipo === 'erro' && (
+        <IconeCirculo nome="wifi-off" categoria="perigo" tamanho={64} />
       )}
       <Texto
         variante="secao"
