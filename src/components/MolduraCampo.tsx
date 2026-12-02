@@ -1,5 +1,12 @@
 import { useState } from 'react';
-import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
+import {
+  Platform,
+  StyleSheet,
+  TextInput,
+  View,
+  type TextInputProps,
+  type TextStyle,
+} from 'react-native';
 
 import { Texto } from './Texto';
 import { ALVO_TOQUE, espaco, raio, tipografia, useCores } from './tema';
@@ -68,7 +75,12 @@ export function MolduraCampo({
             definirFocado(false);
             onBlur?.(e);
           }}
-          style={[estilos.entrada, tipografia.campo, { color: cores.texto }]}
+          style={[
+            estilos.entrada,
+            tipografia.campo,
+            { color: cores.texto },
+            semContornoNaWeb,
+          ]}
         />
         {sufixo && (
           <Texto variante="campo" tom="secundario" accessible={false}>
@@ -103,7 +115,16 @@ const estilos = StyleSheet.create({
     flex: 1,
     minWidth: 0,
     paddingVertical: espaco.sm,
-    // Sem contorno do navegador: a borda de 2px da caixa já indica o foco.
-    outlineWidth: 0,
   },
 });
+
+/**
+ * Na web o `<input>` ganha o anel de foco do navegador (`outline: auto`, que
+ * ignora `outlineWidth`) dentro da borda da caixa: dois contornos. Some com
+ * ele só na web; a borda menta de 2px da caixa é o indicador de foco, também
+ * no teclado (o `onFocus` dispara igual). `none` não está nos tipos do RN.
+ */
+const semContornoNaWeb =
+  Platform.OS === 'web'
+    ? ({ outlineStyle: 'none' } as unknown as TextStyle)
+    : null;
