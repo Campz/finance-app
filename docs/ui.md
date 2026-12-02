@@ -9,7 +9,7 @@ Linguagem visual e de interação do app. Vale para todas as issues de tela. Voc
 3. **Termos do glossário, literalmente.** "Conta Fixa", "Teto do Cartão", "Disponível", nunca os sinônimos da coluna _Avoid_. Mês por extenso: "Dezembro de 2026".
 4. **Editar é barato, remover é confirmado.** Valores editam no lugar e salvam sozinhos; remover sempre pede confirmação.
 5. **Cor nunca é o único sinal.** Negativo tem sinal "-" e texto do alerta; Conta Fixa paga tem caixa marcada; erro tem mensagem.
-6. **Sem biblioteca de UI.** React Native puro + `StyleSheet` + os componentes de `src/components/`. Única adição prevista: `@expo/vector-icons` quando a barra de abas entrar (seção 8), por ser o pacote de ícones padrão do Expo, sem código nativo extra. A fonte Inter (`@expo-google-fonts/inter` + `expo-font`) entrou na #20 para a web e o Android terem a mesma tipografia, com algarismos tabulares. Qualquer outra lib de UI precisa de justificativa aqui.
+6. **Sem biblioteca de UI.** React Native puro + `StyleSheet` + os componentes de `src/components/`. Única adição prevista: `@expo/vector-icons` quando a barra de abas entrar (seção 8), por ser o pacote de ícones padrão do Expo, sem código nativo extra. A fonte Inter (`@expo-google-fonts/inter` + `expo-font`) entrou na #20 para a web e o Android terem a mesma tipografia, com algarismos tabulares. `react-native-svg` entrou para a marca do login (F em `src/components/MarcaF.tsx`, fonte em `assets/images/marca-f.svg`). Qualquer outra lib de UI precisa de justificativa aqui.
 
 ## 2. Tokens
 

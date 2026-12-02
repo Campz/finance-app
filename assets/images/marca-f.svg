@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Marca do FinanceApp: F geométrico com fenda diagonal. Fonte para o ícone do app; mesmo desenho de src/components/MarcaF.tsx. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 120" width="100" height="120">
+  <g fill="#FFFFFF">
+    <path d="M18 4 H94 L84 28 H48 L18 40 Z"/>
+    <path d="M18 50 L48 38 V58 H78 L70 80 H48 V116 H18 Z"/>
+  </g>
+</svg>

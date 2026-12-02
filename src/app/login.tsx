@@ -12,7 +12,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { entrarComGoogle } from '@/auth/entrarComGoogle';
 import { Aviso } from '@/components/Aviso';
-import { Icone } from '@/components/Icone';
+import { MarcaF } from '@/components/MarcaF';
 import { Texto } from '@/components/Texto';
 import {
   ALVO_TOQUE,
@@ -74,18 +74,17 @@ export default function Login() {
       <SafeAreaView style={estilos.raiz} edges={['top', 'bottom']}>
         <View style={estilos.coluna}>
           <View style={estilos.marca}>
-            <View style={estilos.logo}>
-              <Icone nome="wallet-outline" cor="#FFFFFF" tamanho={44} />
-            </View>
+            <MarcaF altura={136} />
             <Texto
               variante="titulo"
               accessibilityRole="header"
               style={estilos.nome}
             >
-              Controle de Gastos
+              FinanceApp
             </Texto>
             <Texto variante="corpoForte" style={estilos.frase}>
-              Quanto sobra livre no seu Mês.
+              Planeje seu mês: contas, cartão, investimento e quanto sobra
+              livre.
             </Texto>
           </View>
           <View style={estilos.acoes}>
@@ -156,18 +155,12 @@ const estilos = StyleSheet.create({
     justifyContent: 'center',
     gap: espaco.sm,
   },
-  logo: {
-    width: 88,
-    height: 88,
-    borderRadius: 28,
-    borderWidth: 2,
-    borderColor: 'rgba(255,255,255,0.85)',
-    backgroundColor: 'rgba(6,78,59,0.25)',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: espaco.xs,
+  nome: {
+    color: '#FFFFFF',
+    fontSize: 34,
+    lineHeight: 40,
+    marginTop: espaco.md,
   },
-  nome: { color: '#FFFFFF', fontSize: 30, lineHeight: 36 },
   frase: { color: '#FFFFFF', textAlign: 'center' },
   acoes: { gap: espaco.md },
   botao: {
