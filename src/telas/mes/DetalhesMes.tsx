@@ -20,12 +20,26 @@ type Props = {
   mes: Mes;
   aoSalvar: (mes: Mes) => void;
   aoMudarMesAtual?: (mes: Mes | null) => void;
+  aoArrastar: (arrastando: boolean) => void;
 };
 
-export function DetalhesMes({ userId, mes, aoSalvar, aoMudarMesAtual }: Props) {
+export function DetalhesMes({
+  userId,
+  mes,
+  aoSalvar,
+  aoMudarMesAtual,
+  aoArrastar,
+}: Props) {
   const [editandoResumo, definirEditandoResumo] = useState(false);
   const mesId = mes.id;
-  const { itens, erro, tentarNovamente } = useItensCartaoMes(userId, mesId);
+  const {
+    itens,
+    erro,
+    carregando,
+    tentarNovamente,
+    ordemAssinaturas,
+    ordemParcelas,
+  } = useItensCartaoMes(userId, mesId);
   const listaContas = useContasFixas(userId, mesId);
   const contasFixas = listaContas.contas;
   const acertosMes = useAcertosMes(userId, mesId);
@@ -108,13 +122,26 @@ export function DetalhesMes({ userId, mes, aoSalvar, aoMudarMesAtual }: Props) {
         totalCentavos={contasFixasCentavos}
         nomesPessoas={nomesPessoas}
         acertos={acertosComPessoa}
+        aoArrastar={aoArrastar}
       />
       {erroDeCarga}
       {!itens && !erro && <Estado tipo="carregando" titulo="Carregando…" />}
       {itens && (
         <>
-          <ListaAssinaturas mesId={mesId} assinaturas={itens.assinaturas} />
-          <ListaComprasParceladas mesId={mesId} parcelas={itens.parcelas} />
+          <ListaAssinaturas
+            mesId={mesId}
+            assinaturas={itens.assinaturas}
+            reordenacao={ordemAssinaturas}
+            aoArrastar={aoArrastar}
+            bloqueada={carregando || erro}
+          />
+          <ListaComprasParceladas
+            mesId={mesId}
+            parcelas={itens.parcelas}
+            reordenacao={ordemParcelas}
+            aoArrastar={aoArrastar}
+            bloqueada={carregando || erro}
+          />
         </>
       )}
       {aoMudarMesAtual && contasFixas && itens && (
@@ -124,8 +151,12 @@ export function DetalhesMes({ userId, mes, aoSalvar, aoMudarMesAtual }: Props) {
           bloqueado={
             editandoResumo ||
             erro ||
+            carregando ||
             listaContas.carregando ||
-            listaContas.erroCarga
+            listaContas.erroCarga ||
+            listaContas.reordenacao.pendente ||
+            ordemAssinaturas.pendente ||
+            ordemParcelas.pendente
           }
           aoMudarMesAtual={aoMudarMesAtual}
         />

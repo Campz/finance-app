@@ -123,7 +123,7 @@ Contas Fixas, Assinaturas e Compras Parceladas seguem o mesmo padrão, cada uma 
   - **Compra Parcelada** (`credit-card-clock-outline`, laranja): valor da Parcela; detalhe "Parcela 2/6" (na última: "Última parcela, 6/6").
 - **Rodapé do Cartão**: `Divisoria` + `LinhaValor total` "Total" (rótulo secundário); em Contas Fixas, "Total (sua parte)" e, abaixo, "Acerto com Gabriel" com "A receber" (valor menta) ou "Recebido".
 - **Vazio**: legenda secundária dentro do Cartão ("Nenhuma Assinatura neste Mês."); o "Adicionar" continua no cabeçalho.
-- **Ordem**: a do campo `ordem` (ordem de cadastro). Sem reordenar por arraste na v1.
+- **Ordem**: a do campo `ordem`. Arraste pela alça à direita para reordenar a lista deste Mês. Use as ações "Mover para cima" e "Mover para baixo" com o leitor de tela ou as setas do teclado com a alça focada na web. Se o salvamento falhar, a lista volta à ordem anterior e mostra um aviso.
 
 ### Formulários de item
 
