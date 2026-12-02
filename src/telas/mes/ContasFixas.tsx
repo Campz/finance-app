@@ -3,11 +3,12 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Aviso } from '@/components/Aviso';
 import { Botao } from '@/components/Botao';
-import { Cartao } from '@/components/Cartao';
+import { Cartao, Divisoria } from '@/components/Cartao';
 import { Estado } from '@/components/Estado';
+import { Icone, IconeCirculo } from '@/components/Icone';
 import { LinhaValor } from '@/components/LinhaValor';
 import { Texto } from '@/components/Texto';
-import { ALVO_TOQUE, useCores } from '@/components/tema';
+import { ALVO_TOQUE, ICONE_LISTA, raio, useCores } from '@/components/tema';
 import { formatarBRL } from '@/lib/dinheiro';
 import { calcularPartesContaFixa, type ContaFixa } from '@/orcamento';
 
@@ -25,6 +26,8 @@ function CaixaPaga({
 }) {
   const cores = useCores();
 
+  // O ícone do tipo é a própria caixa: um anel vazio no canto indica que dá
+  // para marcar; paga, o círculo vira menta com um visto.
   return (
     <Pressable
       accessibilityRole="checkbox"
@@ -33,23 +36,26 @@ function CaixaPaga({
       aria-checked={conta.paga}
       disabled={bloqueada}
       onPress={alternar}
-      style={estilos.toque}
+      style={({ pressed }) => [estilos.toque, pressed && { opacity: 0.7 }]}
     >
-      <View
-        style={[
-          estilos.caixa,
-          {
-            borderColor: conta.paga ? cores.primaria : cores.bordaCampo,
-            backgroundColor: conta.paga ? cores.primaria : cores.superficie,
-          },
-        ]}
-      >
-        {conta.paga && (
-          <Texto accessible={false} style={{ color: cores.textoSobrePrimaria }}>
-            ✓
-          </Texto>
-        )}
-      </View>
+      {conta.paga ? (
+        <View style={[estilos.circulo, { backgroundColor: cores.primaria }]}>
+          <Icone nome="check-bold" cor={cores.textoSobrePrimaria} />
+        </View>
+      ) : (
+        <View>
+          <IconeCirculo nome="receipt-text-outline" categoria="contaFixa" />
+          <View
+            style={[
+              estilos.anel,
+              {
+                borderColor: cores.bordaCampo,
+                backgroundColor: cores.superficie,
+              },
+            ]}
+          />
+        </View>
+      )}
     </Pressable>
   );
 }
@@ -80,10 +86,12 @@ export function ContasFixas({
   return (
     <Cartao
       titulo="Contas Fixas"
+      icone={{ nome: 'receipt-text-outline', categoria: 'contaFixa' }}
       acao={
         <Botao
           variante="texto"
           titulo="Adicionar"
+          icone="plus"
           desabilitado={bloqueada}
           aoPressionar={() => abrirFormulario()}
         />
@@ -114,34 +122,40 @@ export function ContasFixas({
         </Texto>
       )}
       {lista.contas?.map((conta) => (
-        <View key={conta.id} style={estilos.linha}>
-          <CaixaPaga
-            conta={conta}
-            bloqueada={bloqueada}
-            alternar={() => void lista.alternarPagamento(conta)}
-          />
-          <View style={estilos.valor}>
-            <LinhaValor
-              rotulo={conta.nome}
-              centavos={conta.valorTotalCentavos}
-              detalhe={detalharConta(conta, nomesPessoas)}
-              dicaAcessibilidade={`Editar ${conta.nome}`}
-              aoPressionar={
-                bloqueada ? undefined : () => abrirFormulario(conta.id)
-              }
+        <LinhaValor
+          key={conta.id}
+          inicio={
+            <CaixaPaga
+              conta={conta}
+              bloqueada={bloqueada}
+              alternar={() => void lista.alternarPagamento(conta)}
             />
-          </View>
-        </View>
+          }
+          rotulo={conta.nome}
+          centavos={conta.valorTotalCentavos}
+          detalhe={detalharConta(conta, nomesPessoas)}
+          dicaAcessibilidade={`Editar ${conta.nome}`}
+          aoPressionar={bloqueada ? undefined : () => abrirFormulario(conta.id)}
+        />
       ))}
       {lista.contas && (
-        <LinhaValor rotulo="Total (sua parte)" centavos={totalCentavos} />
+        <>
+          <Divisoria />
+          <LinhaValor
+            rotulo="Total (sua parte)"
+            centavos={totalCentavos}
+            total
+          />
+        </>
       )}
       {acertos.map(({ pessoaId, nome, valorCentavos, recebido }) => (
         <LinhaValor
           key={pessoaId}
           rotulo={`Acerto com ${nome}`}
-          detalhe={recebido ? 'Recebido' : undefined}
+          detalhe={recebido ? 'Recebido' : 'A receber'}
           centavos={valorCentavos}
+          tom={recebido ? 'padrao' : 'primaria'}
+          total
         />
       ))}
     </Cartao>
@@ -165,20 +179,27 @@ function detalharConta(
 }
 
 const estilos = StyleSheet.create({
-  linha: { flexDirection: 'row', alignItems: 'center' },
   toque: {
     width: ALVO_TOQUE,
     height: ALVO_TOQUE,
     alignItems: 'center',
     justifyContent: 'center',
+    marginLeft: -4,
   },
-  caixa: {
-    width: 24,
-    height: 24,
-    borderWidth: 2,
-    borderRadius: 4,
+  circulo: {
+    width: ICONE_LISTA,
+    height: ICONE_LISTA,
+    borderRadius: raio.pilula,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  valor: { flex: 1, minWidth: 0 },
+  anel: {
+    position: 'absolute',
+    right: -3,
+    bottom: -3,
+    width: 18,
+    height: 18,
+    borderRadius: raio.pilula,
+    borderWidth: 2,
+  },
 });

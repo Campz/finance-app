@@ -9,59 +9,66 @@ Linguagem visual e de interação do app. Vale para todas as issues de tela. Voc
 3. **Termos do glossário, literalmente.** "Conta Fixa", "Teto do Cartão", "Disponível", nunca os sinônimos da coluna _Avoid_. Mês por extenso: "Dezembro de 2026".
 4. **Editar é barato, remover é confirmado.** Valores editam no lugar e salvam sozinhos; remover sempre pede confirmação.
 5. **Cor nunca é o único sinal.** Negativo tem sinal "-" e texto do alerta; Conta Fixa paga tem caixa marcada; erro tem mensagem.
-6. **Sem biblioteca de UI.** React Native puro + `StyleSheet` + os componentes de `src/components/`. Única adição prevista: `@expo/vector-icons` quando a barra de abas entrar (seção 8), por ser o pacote de ícones padrão do Expo, sem código nativo extra. Qualquer outra lib de UI precisa de justificativa aqui.
+6. **Sem biblioteca de UI.** React Native puro + `StyleSheet` + os componentes de `src/components/`. Única adição prevista: `@expo/vector-icons` quando a barra de abas entrar (seção 8), por ser o pacote de ícones padrão do Expo, sem código nativo extra. A fonte Inter (`@expo-google-fonts/inter` + `expo-font`) entrou na #20 para a web e o Android terem a mesma tipografia, com algarismos tabulares. Qualquer outra lib de UI precisa de justificativa aqui.
 
 ## 2. Tokens
 
-Em código: `src/components/tema.ts` (`useCores()`, `espaco`, `raio`, `tipografia`, `ALVO_TOQUE`, `LARGURA_MAXIMA`). O app segue o tema do sistema (`app.json` → `userInterfaceStyle: "automatic"`).
+Em código: `src/components/tema.ts` (`useCores()`, `coresCategoria`, `espaco`, `raio`, `elevacao`, `tipografia`, `fontes`, `ALVO_TOQUE`, `ICONE_LISTA`, `LARGURA_MAXIMA`). O app tem **só tema escuro** (`app.json` → `userInterfaceStyle: "dark"`), com destaque verde-menta. Proposta e capturas: [`docs/design/proposta/`](design/proposta/README.md).
 
 ### Cores
 
-| Token                     | Claro     | Escuro    | Uso                                           |
-| ------------------------- | --------- | --------- | --------------------------------------------- |
-| `fundo`                   | `#F3F6F4` | `#0E1512` | fundo da tela                                 |
-| `superficie`              | `#FFFFFF` | `#17211C` | Cartão, campo                                 |
-| `superficieAlternativa`   | `#E9EFEC` | `#1F2B25` | linha pressionada                             |
-| `borda`                   | `#D5DED9` | `#2E3D35` | contorno de Cartão, divisórias (decorativa)   |
-| `bordaCampo`              | `#7D8E86` | `#5F7068` | contorno de campo (≥ 3:1 com a superfície)    |
-| `texto`                   | `#11231C` | `#E6EFEA` | texto principal                               |
-| `textoSecundario`         | `#52625B` | `#A3B3AB` | rótulos, detalhes, ajuda                      |
-| `primaria`                | `#17634B` | `#5CC59A` | botão principal, foco, Disponível positivo    |
-| `textoSobrePrimaria`      | `#FFFFFF` | `#06281B` | texto em botão principal                      |
-| `primariaSuave`           | `#DDEFE7` | `#173A2C` | fundo do destaque "A receber de …"            |
-| `textoSobrePrimariaSuave` | `#0F5A43` | `#5CC59A` | título do destaque                            |
-| `perigo`                  | `#B3261E` | `#FF8A80` | valor negativo, erro, teto estourado, remover |
-| `textoSobrePerigo`        | `#FFFFFF` | `#3D0B07` | texto em botão "Remover"                      |
-| `perigoSuave`             | `#FBE4E2` | `#3D1B19` | fundo de alerta de perigo                     |
-| `atencao`                 | `#7A4F00` | `#F2C14E` | aviso que não é erro                          |
-| `atencaoSuave`            | `#FFF0CC` | `#3A2E10` | fundo de aviso de atenção                     |
+| Token                     | Valor     | Uso                                                 |
+| ------------------------- | --------- | --------------------------------------------------- |
+| `fundo`                   | `#0A0E0D` | fundo da tela (camada 0)                            |
+| `superficie`              | `#141A18` | Cartão, barra de abas (camada 1)                    |
+| `superficieElevada`       | `#1C2421` | bloco dentro do Cartão, rodapé fixo (camada 2)      |
+| `superficieAlternativa`   | `#26302C` | linha pressionada, trilho da barra de progresso     |
+| `campo`                   | `#101513` | fundo de campo de texto                             |
+| `borda`                   | `#232C29` | contorno de Cartão, divisórias (decorativa)         |
+| `bordaCampo`              | `#66736E` | contorno de campo (≥ 3:1 com as superfícies)        |
+| `texto`                   | `#F2F6F4` | texto principal                                     |
+| `textoSecundario`         | `#9BA8A3` | rótulos, detalhes, ajuda                            |
+| `primaria`                | `#34D399` | botão principal, foco, Disponível, aba ativa        |
+| `textoSobrePrimaria`      | `#03251A` | texto em botão principal                            |
+| `primariaSuave`           | `#0F2A21` | fundo de botão secundário e do destaque "A receber" |
+| `textoSobrePrimariaSuave` | `#34D399` | texto sobre `primariaSuave`                         |
+| `perigo`                  | `#F87171` | valor negativo, erro, teto estourado, remover       |
+| `textoSobrePerigo`        | `#2A0808` | texto em botão "Remover"                            |
+| `perigoSuave`             | `#2E1416` | fundo de alerta de perigo                           |
+| `atencao`                 | `#FBBF24` | aviso que não é erro                                |
+| `atencaoSuave`            | `#2A2210` | fundo de aviso de atenção                           |
 
-Contraste (WCAG) conferido: todo texto ≥ 4,5:1 sobre o fundo em que aparece (texto 15:1; secundário 5,9:1; primária 7,2:1; perigo 6,5:1 claro / 7,2:1 escuro; textos de alerta ≥ 5,3:1). `bordaCampo` ≥ 3:1 (componente de interface). `borda` é decorativa e não carrega informação.
+Cores por tipo de item (`coresCategoria`, ícone em círculo): Conta Fixa azul `#60A5FA`, Assinatura roxo `#A78BFA`, Compra Parcelada laranja `#FB923C`, Cartão ciano `#22D3EE`, Dízimo rosa `#F472B6`, Salário/Disponível menta. O avatar de Pessoa escolhe uma delas pelo nome (`categoriaDoNome`).
 
-### Espaço, raio, tamanho
+Contraste (WCAG) conferido: todo texto ≥ 4,5:1 sobre o fundo em que aparece (texto ≥ 14,5:1; secundário ≥ 5,5:1; primária ≥ 8,0:1; perigo ≥ 5,7:1; atenção ≥ 9,4:1). Ícones e `bordaCampo` ≥ 3:1. Tabela completa em `docs/design/proposta/README.md`.
 
-- Espaço (dp): `xxs 4`, `xs 8`, `sm 12`, `md 16`, `lg 24`, `xl 32`. Margem lateral da tela 16; entre Cartões 16; dentro do Cartão 16 de padding e 12 entre linhas.
-- Raio: campo/alerta 10, Cartão 16, botão `pilula` (totalmente arredondado).
-- Alvo de toque: 48 dp (`ALVO_TOQUE`); campo de texto 56 de altura.
+### Espaço, raio, tamanho, elevação
+
+- Espaço (dp): `xxs 4`, `xs 8`, `sm 12`, `md 16`, `lg 24`, `xl 32`. Margem lateral da tela 16; entre Cartões 16; dentro do Cartão 16 de padding e 12 entre itens.
+- Raio: campo 12, bloco 14, Cartão 20, botão `pilula` (totalmente arredondado).
+- Alvo de toque: 48 dp (`ALVO_TOQUE`); campo de texto 56 de altura; ícone de lista 40 (`ICONE_LISTA`).
+- Elevação: no escuro, a camada vem da cor da superfície (`fundo` → `superficie` → `superficieElevada`), não da sombra. Só o rodapé fixo tem sombra (`elevacao.flutuante`).
 - Largura máxima do conteúdo: 560 (web e tablet centralizam a coluna).
 
 ### Tipografia
 
-Fonte do sistema (Roboto no Android). Números com `fontVariant: ['tabular-nums']` para alinharem em coluna.
+Inter (`@expo-google-fonts/inter`, carregada em `src/app/_layout.tsx`). No React Native, cada peso é uma família (`fontes.regular`, `media`, `seminegrito`, `negrito`), então o peso vem da variante e não de `fontWeight`. Números usam `fontVariant: ['tabular-nums']`.
 
-| Variante     | Tamanho/linha | Peso | Uso                                 |
-| ------------ | ------------- | ---- | ----------------------------------- |
-| `destaque`   | 32/40         | 700  | valor do Disponível                 |
-| `titulo`     | 24/32         | 700  | título da tela ("Dezembro de 2026") |
-| `secao`      | 18/24         | 600  | título de Cartão                    |
-| `corpo`      | 16/24         | 400  | rótulo de linha                     |
-| `corpoForte` | 16/24         | 600  | botão, linha enfatizada             |
-| `valor`      | 16/24         | 600  | valor em reais numa linha           |
-| `campo`      | 20/28         | 600  | texto dentro de campo               |
-| `rotulo`     | 14/20         | 500  | rótulo de campo, sobretítulo        |
-| `legenda`    | 13/18         | 400  | detalhe, ajuda, erro de campo       |
+| Variante      | Tamanho/linha | Peso | Uso                                    |
+| ------------- | ------------- | ---- | -------------------------------------- |
+| `destaque`    | 40/48         | 700  | valor do Disponível                    |
+| `titulo`      | 26/32         | 700  | título da tela ("Dezembro de 2026")    |
+| `secao`       | 17/24         | 600  | título de Cartão                       |
+| `corpo`       | 16/24         | 400  | rótulo de linha                        |
+| `corpoForte`  | 16/24         | 600  | botão, nome de item                    |
+| `valor`       | 16/24         | 600  | valor em reais numa linha              |
+| `valorGrande` | 18/24         | 600  | valor de bloco do Resumo               |
+| `campo`       | 20/28         | 600  | texto dentro de campo                  |
+| `rotulo`      | 14/20         | 500  | rótulo de campo                        |
+| `sobretitulo` | 12/16         | 600  | "MÊS ATUAL", "DISPONÍVEL" (caixa alta) |
+| `legenda`     | 13/18         | 400  | detalhe, ajuda, erro de campo          |
 
-Fonte do sistema escala com a configuração do usuário até 1,6× (`maxFontSizeMultiplier`); layouts devem quebrar linha, nunca cortar.
+O texto escala com a configuração do usuário até 1,6× (`maxFontSizeMultiplier`). Os layouts devem quebrar linha, nunca cortar.
 
 ## 3. Dinheiro e percentual
 

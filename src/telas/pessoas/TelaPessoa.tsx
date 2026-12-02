@@ -135,6 +135,7 @@ function Formulario({ userId, pessoa }: { userId: string; pessoa?: Pessoa }) {
 
   return (
     <Tela
+      icone={{ nome: 'account-outline', categoria: 'cartao' }}
       titulo={pessoa ? `Editar ${pessoa.nome}` : 'Nova Pessoa'}
       rodape={
         confirmando && pessoa ? (

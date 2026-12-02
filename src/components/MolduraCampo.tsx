@@ -35,7 +35,7 @@ export function MolduraCampo({
 
   return (
     <View style={estilos.campo}>
-      <Texto variante="rotulo" accessible={false}>
+      <Texto variante="rotulo" tom="secundario" accessible={false}>
         {rotulo}
       </Texto>
       <View
@@ -44,7 +44,7 @@ export function MolduraCampo({
           {
             borderColor: corBorda,
             borderWidth: focado || erro ? 2 : 1,
-            backgroundColor: cores.superficie,
+            backgroundColor: cores.campo,
           },
         ]}
       >

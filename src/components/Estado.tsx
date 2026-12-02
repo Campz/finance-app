@@ -1,6 +1,7 @@
 import type { PropsWithChildren } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
+import { IconeCirculo } from './Icone';
 import { Texto } from './Texto';
 import { espaco, useCores } from './tema';
 
@@ -25,6 +26,12 @@ export function Estado({ tipo, titulo, mensagem, children }: Props) {
     >
       {tipo === 'carregando' && (
         <ActivityIndicator size="large" color={cores.primaria} />
+      )}
+      {tipo === 'vazio' && (
+        <IconeCirculo nome="calendar-plus" categoria="primaria" tamanho={64} />
+      )}
+      {tipo === 'erro' && (
+        <IconeCirculo nome="wifi-off" categoria="perigo" tamanho={64} />
       )}
       <Texto
         variante="secao"

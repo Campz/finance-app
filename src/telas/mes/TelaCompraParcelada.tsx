@@ -195,6 +195,10 @@ function Formulario({
 
   return (
     <Tela
+      icone={{
+        nome: 'credit-card-clock-outline',
+        categoria: 'compraParcelada',
+      }}
       titulo={compra ? `Editar ${compra.nome}` : 'Nova Compra Parcelada'}
       rodape={rodape}
     >

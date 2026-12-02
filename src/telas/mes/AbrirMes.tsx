@@ -5,7 +5,8 @@ import { Aviso } from '@/components/Aviso';
 import { Botao } from '@/components/Botao';
 import { Cartao } from '@/components/Cartao';
 import { Texto } from '@/components/Texto';
-import { espaco } from '@/components/tema';
+import { IconeCirculo, type NomeIcone } from '@/components/Icone';
+import { espaco, raio, useCores, type Categoria } from '@/components/tema';
 import {
   abrirProximoMes,
   buscarMesAtual,
@@ -57,6 +58,8 @@ export function AbrirMes({ userId, atual, bloqueado, aoMudarMesAtual }: Props) {
       <Botao
         variante="secundario"
         titulo={titulo}
+        icone="calendar-arrow-right"
+        expandido
         desabilitado={bloqueado}
         aoPressionar={() => definirConfirmando(true)}
       />
@@ -64,18 +67,41 @@ export function AbrirMes({ userId, atual, bloqueado, aoMudarMesAtual }: Props) {
   }
 
   return (
-    <Cartao titulo={`${titulo}?`}>
-      <Texto>
+    <Cartao
+      titulo={`${titulo}?`}
+      icone={{ nome: 'calendar-arrow-right', categoria: 'primaria' }}
+    >
+      <Texto tom="secundario">
         Copia Salário, percentuais, Contas Fixas e Assinaturas; avança as
         Parcelas; Compras Parceladas quitadas não entram.
       </Texto>
-      <Texto>
-        Contas Fixas: {proximo.contasFixas.length} · Assinaturas:{' '}
-        {proximo.assinaturas.length} · Parcelas avançadas:{' '}
-        {proximo.parcelas.length} · Quitadas:{' '}
-        {atual.parcelas.length - proximo.parcelas.length}
-      </Texto>
-      <Texto>
+      <View style={estilos.grade}>
+        <Contagem
+          rotulo="Contas Fixas"
+          quantidade={proximo.contasFixas.length}
+          icone="receipt-text-outline"
+          categoria="contaFixa"
+        />
+        <Contagem
+          rotulo="Assinaturas"
+          quantidade={proximo.assinaturas.length}
+          icone="autorenew"
+          categoria="assinatura"
+        />
+        <Contagem
+          rotulo="Parcelas avançadas"
+          quantidade={proximo.parcelas.length}
+          icone="credit-card-clock-outline"
+          categoria="compraParcelada"
+        />
+        <Contagem
+          rotulo="Quitadas"
+          quantidade={atual.parcelas.length - proximo.parcelas.length}
+          icone="check-decagram-outline"
+          categoria="primaria"
+        />
+      </View>
+      <Texto variante="legenda" tom="secundario">
         No novo Mês, as Contas Fixas começam não pagas e os Acertos, não
         recebidos.
       </Texto>
@@ -100,7 +126,7 @@ export function AbrirMes({ userId, atual, bloqueado, aoMudarMesAtual }: Props) {
       <View style={estilos.acoes}>
         <Botao
           titulo="Cancelar"
-          variante="secundario"
+          variante="texto"
           desabilitado={ocupado}
           aoPressionar={() => {
             definirConfirmando(false);
@@ -125,6 +151,52 @@ export function AbrirMes({ userId, atual, bloqueado, aoMudarMesAtual }: Props) {
   );
 }
 
+function Contagem({
+  rotulo,
+  quantidade,
+  icone,
+  categoria,
+}: {
+  rotulo: string;
+  quantidade: number;
+  icone: NomeIcone;
+  categoria: Categoria;
+}) {
+  const cores = useCores();
+  return (
+    <View
+      accessible
+      accessibilityLabel={`${rotulo}: ${quantidade}`}
+      style={[estilos.contagem, { backgroundColor: cores.superficieElevada }]}
+    >
+      <IconeCirculo nome={icone} categoria={categoria} tamanho={32} />
+      <View style={estilos.textoContagem}>
+        <Texto variante="valorGrande">{quantidade}</Texto>
+        <Texto variante="legenda" tom="secundario">
+          {rotulo}
+        </Texto>
+      </View>
+    </View>
+  );
+}
+
 const estilos = StyleSheet.create({
-  acoes: { flexDirection: 'row', flexWrap: 'wrap', gap: espaco.xs },
+  grade: { flexDirection: 'row', flexWrap: 'wrap', gap: espaco.xs },
+  contagem: {
+    flexGrow: 1,
+    flexBasis: 140,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: espaco.sm,
+    padding: espaco.sm,
+    borderRadius: raio.bloco,
+  },
+  textoContagem: { flex: 1 },
+  acoes: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'flex-end',
+    gap: espaco.xs,
+    marginTop: espaco.xs,
+  },
 });

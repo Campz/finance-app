@@ -5,6 +5,7 @@ import { StyleSheet, View } from 'react-native';
 import { Aviso } from '@/components/Aviso';
 import { Botao } from '@/components/Botao';
 import { CampoDinheiro } from '@/components/CampoDinheiro';
+import { Cartao } from '@/components/Cartao';
 import { Estado } from '@/components/Estado';
 import { MolduraCampo } from '@/components/MolduraCampo';
 import { Tela } from '@/components/Tela';
@@ -185,31 +186,35 @@ function Formulario({
 
   return (
     <Tela
+      icone={{ nome: 'autorenew', categoria: 'assinatura' }}
       titulo={assinatura ? `Editar ${assinatura.nome}` : 'Nova Assinatura'}
       rodape={rodape}
     >
       {erro && <Aviso tom="perigo" titulo={erro} mensagem="Tente novamente." />}
-      <MolduraCampo
-        rotulo="Nome"
-        value={nome}
-        onChangeText={definirNome}
-        autoFocus
-        editable={!processando && !confirmando}
-      />
-      <CampoDinheiro
-        rotulo="Valor"
-        centavos={valorCentavos}
-        aoMudar={definirValor}
-        editable={!processando && !confirmando}
-        erro={
-          valorInvalido
-            ? `Informe um valor de até ${formatarBRL(VALOR_MAXIMO_ASSINATURA_CENTAVOS)}.`
-            : undefined
-        }
-      />
+      <Cartao>
+        <MolduraCampo
+          rotulo="Nome"
+          value={nome}
+          onChangeText={definirNome}
+          autoFocus
+          editable={!processando && !confirmando}
+        />
+        <CampoDinheiro
+          rotulo="Valor"
+          centavos={valorCentavos}
+          aoMudar={definirValor}
+          editable={!processando && !confirmando}
+          erro={
+            valorInvalido
+              ? `Informe um valor de até ${formatarBRL(VALOR_MAXIMO_ASSINATURA_CENTAVOS)}.`
+              : undefined
+          }
+        />
+      </Cartao>
       {assinatura && !confirmando && (
         <Botao
-          variante="texto"
+          variante="textoPerigo"
+          icone="trash-can-outline"
           titulo="Remover"
           desabilitado={processando}
           aoPressionar={() => {

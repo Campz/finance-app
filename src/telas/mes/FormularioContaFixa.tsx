@@ -117,6 +117,7 @@ function CamposContaFixa({
 
   return (
     <Tela
+      icone={{ nome: 'receipt-text-outline', categoria: 'contaFixa' }}
       titulo={conta ? `Editar ${conta.nome}` : 'Nova Conta Fixa'}
       rodape={
         confirmando && conta ? (
