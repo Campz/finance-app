@@ -45,6 +45,8 @@ npx supabase link --project-ref <ref>
 npm run db:push
 ```
 
+O script roda `supabase db push --remote`. A partir da Supabase CLI 3.x, `db push` sem `--remote` tenta um banco local no Docker (`127.0.0.1:54322`) e falha com `ECONNREFUSED`, mesmo com o projeto vinculado. Para conferir o que já foi aplicado, rode `npx supabase migration list --remote`.
+
 O mesmo `npm run db:push` aplica a migration da função `abrir_mes`; a abertura usa essa função para gravar o Mês seguinte e os itens em uma transação. O Acerto começa pendente e só ganha uma linha ao marcar o recebimento.
 
 Para validar a migration localmente, rode `npm test -- src/dados/abrirMes.test.ts`. O teste aplica as migrations a um Postgres em memória (PGlite), compara as cópias do RPC com o resultado de `abrirMes` e verifica a reversão em caso de falha. Ao mudar as regras de abertura, ajuste o domínio e a função SQL em conjunto.

@@ -2,6 +2,7 @@ package-lock.json
 .expo/
 dist/
 web-build/
+supabase/.temp/
 expo-env.d.ts
 src/lib/database.types.ts
 # Documentos de referência mantêm a formatação original.
