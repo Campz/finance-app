@@ -2,6 +2,7 @@
 // o gradiente verde do login. Rode após mudar a marca:
 //   npm i --no-save sharp@0.34.3 && node scripts/gerar-icones.mjs
 // (ou aponte SHARP_PATH para um sharp instalado fora do projeto).
+import { Buffer } from 'node:buffer';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 
