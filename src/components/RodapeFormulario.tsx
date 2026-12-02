@@ -104,7 +104,7 @@ export function BotaoRemover({
 }
 
 const estilos = StyleSheet.create({
-  centro: { alignItems: 'center' },
+  centro: { flexDirection: 'row', justifyContent: 'center' },
   confirmacao: { gap: espaco.sm, paddingVertical: espaco.xxs },
   pergunta: { textAlign: 'center' },
   acoes: { flexDirection: 'row', flexWrap: 'wrap', gap: espaco.xs },

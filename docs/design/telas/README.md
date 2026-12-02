@@ -1,6 +1,6 @@
-# Proposta de design: tema escuro (#20, fase 1)
+# Telas: tema escuro (#20)
 
-Capturas para aprovação antes de aplicar o visual ao app inteiro. Foram feitas na web, em 390 px de largura, no navegador do Orca, com um Supabase simulado em memória carregado com os dados da planilha: Salário R$ 3.492,00, Contas Fixas divididas 50% com Gabriel, cinco Assinaturas, cinco Compras Parceladas e três Meses (out, nov e dez de 2026).
+Capturas de todas as telas no visual aprovado (fases 1 e 2). Foram feitas na web, a 390 px de largura, no navegador do Orca, com um Supabase simulado em memória. Os dados vêm da planilha: Salário R$ 3.492,00, Contas Fixas divididas 50% com Gabriel, cinco Assinaturas, cinco Compras Parceladas e três Meses (out, nov e dez de 2026). Os estados especiais (vazio, carregando, erro e teto estourado) usam variações desses dados. Os padrões estão em [`docs/ui.md`](../../ui.md).
 
 ## Direção
 
@@ -46,19 +46,29 @@ Todo texto passa de 4,5:1 (AA) sobre o fundo em que aparece. Os ícones e a `bor
 
 ## Capturas
 
-| Arquivo                                   | Tela                                                                   |
-| ----------------------------------------- | ---------------------------------------------------------------------- |
-| `01-mes-atual-resumo.png`                 | Mês Atual: Acerto a receber, Disponível em destaque e blocos do Resumo |
-| `02-mes-atual-cartao-e-contas-fixas.png`  | Cartão (Gasto no Cartão vs Teto, barra) e Contas Fixas pagas/não pagas |
-| `03-mes-atual-assinaturas.png`            | Fim das Contas Fixas (Total, Acerto) e Assinaturas                     |
-| `04-mes-atual-parceladas-e-abrir-mes.png` | Compras Parceladas e o botão Abrir Janeiro de 2027                     |
-| `05-confirmacao-abrir-mes.png`            | Confirmação em linha de Abrir Mês, com as contagens                    |
-| `06-historico.png`                        | Histórico com três Meses                                               |
-| `07-pessoas.png`                          | Pessoas e Conta                                                        |
-| `08-formulario-editar-assinatura.png`     | Formulário de item: Editar Netflix                                     |
-| `09-formulario-nova-assinatura.png`       | Formulário de item: Nova Assinatura (Salvar desabilitado)              |
-| `10-login.png`                            | Login em gradiente verde                                               |
-
-## O que fica para a fase 2
-
-Aplicar o visual aos formulários de Conta Fixa, Compra Parcelada e Pessoa (hoje eles só ganharam o ícone no título), a Criar primeiro Mês e ao cabeçalho do Mês anterior. Também falta atualizar `docs/ui.md` por completo: wireframes, padrões de cartão e de lista. A tabela de tokens já foi atualizada.
+| Arquivo                                       | Tela                                                                  |
+| --------------------------------------------- | --------------------------------------------------------------------- |
+| `01-login.png`                                | Login: gradiente verde, marca F, FinanceApp, Entrar com Google        |
+| `02-mes-atual-resumo.png`                     | Mês Atual: Acerto a receber, Disponível em destaque, blocos do Resumo |
+| `03-mes-atual-cartao-e-contas-fixas.png`      | Cartão (Gasto vs Teto, barra) e Contas Fixas com check de paga        |
+| `04-mes-atual-assinaturas.png`                | Fim das Contas Fixas (Total, Acerto) e Assinaturas                    |
+| `05-mes-atual-parceladas-e-abrir-mes.png`     | Compras Parceladas e o botão Abrir Janeiro de 2027                    |
+| `06-confirmacao-abrir-mes.png`                | Confirmação em linha de Abrir Mês, com as contagens                   |
+| `07-resumo-em-edicao.png`                     | Resumo editando Salário e percentuais                                 |
+| `08-historico.png`                            | Histórico com três Meses                                              |
+| `09-mes-anterior.png`                         | Mês anterior aberto pelo Histórico: Voltar e aviso de atenção         |
+| `10-pessoas.png`                              | Pessoas e Conta                                                       |
+| `11-formulario-conta-fixa-dividida.png`       | Editar Aluguel: dividida com Gabriel, percentual e partes             |
+| `12-formulario-conta-fixa-seletor-pessoa.png` | Seletor de Pessoa aberto                                              |
+| `13-formulario-compra-parcelada.png`          | Editar Carregador: parcela atual de total, com barra                  |
+| `14-formulario-assinatura.png`                | Editar Netflix                                                        |
+| `15-confirmacao-remover.png`                  | Confirmação de remoção no rodapé                                      |
+| `16-formulario-pessoa.png`                    | Editar Gabriel                                                        |
+| `17-formulario-nova-conta-fixa.png`           | Nova Conta Fixa (Salvar desabilitado)                                 |
+| `18-alerta-teto-estourado.png`                | Alerta "Cartão acima do teto" (dados com uma Parcela a mais)          |
+| `19-cartao-acima-do-teto.png`                 | Cartão com barra vermelha e Investimento negativo                     |
+| `20-estado-vazio-nenhum-mes.png`              | Estado vazio: Nenhum Mês ainda                                        |
+| `21-historico-vazio.png`                      | Histórico vazio                                                       |
+| `22-criar-primeiro-mes.png`                   | Criar primeiro Mês com o seletor de mês                               |
+| `23-estado-carregando.png`                    | Estado carregando                                                     |
+| `24-estado-erro.png`                          | Estado de erro com Tentar de novo                                     |
