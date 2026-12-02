@@ -30,6 +30,7 @@ type Props = PropsWithChildren<{
   icone?: { nome: NomeIcone; categoria: Categoria };
   /** Centraliza o conteúdo na vertical (login, estados vazios). */
   centralizada?: boolean;
+  rolagemBloqueada?: boolean;
   /** Ações fixas no rodapé, ao alcance do polegar (ex.: Salvar). */
   rodape?: ReactNode;
 }>;
@@ -41,6 +42,7 @@ export function Tela({
   icone,
   voltar,
   centralizada,
+  rolagemBloqueada,
   rodape,
   children,
 }: Props) {
@@ -56,6 +58,7 @@ export function Tela({
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
         <ScrollView
+          scrollEnabled={!rolagemBloqueada}
           contentContainerStyle={[
             estilos.conteudo,
             centralizada && estilos.centralizada,

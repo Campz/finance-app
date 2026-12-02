@@ -212,3 +212,92 @@ describe('RPC abrir_mes', () => {
     expect((await abrirNoBanco(origem.id)).rows).toHaveLength(1);
   });
 });
+
+describe('RPC reordenar_itens', () => {
+  const listas = [
+    ['conta_fixa', 'contasFixas'],
+    ['assinatura', 'assinaturas'],
+    ['compra_parcelada', 'parcelas'],
+  ] as const;
+
+  function reordenar(tabela: string, mes: string, ids: (string | null)[]) {
+    return db.query('select public.reordenar_itens($1, $2, $3::uuid[])', [
+      tabela,
+      mes,
+      ids,
+    ]);
+  }
+
+  it('persiste cada lista, mantém outro Mês e copia a nova ordem ao Abrir Mês', async () => {
+    const anterior = await lerMes(await criarOrigem(10));
+    const atual = await lerMes(await criarOrigem(11));
+    for (const [tabela, chave] of listas) {
+      const invertidos = atual[chave].slice().reverse();
+      await reordenar(
+        tabela,
+        atual.id,
+        invertidos.map(({ id }) => id),
+      );
+      expect((await lerMes(atual.id))[chave]).toEqual(
+        invertidos.map((item, indice) => ({ ...item, ordem: indice + 1 })),
+      );
+    }
+    expect(await lerMes(anterior.id)).toEqual(anterior);
+    const { rows } = await abrirNoBanco(atual.id);
+    const novo = await lerMes(rows[0].id);
+    const esperado = abrirMes(await lerMes(atual.id));
+    for (const [, chave] of listas) {
+      expect(novo[chave].map(({ nome, ordem }) => ({ nome, ordem }))).toEqual(
+        esperado[chave].map(({ nome, ordem }) => ({ nome, ordem })),
+      );
+    }
+    await db.query(
+      "insert into public.assinatura (mes_id, nome, valor_centavos) values ($1, 'Nova', 100)",
+      [novo.id],
+    );
+    expect((await lerMes(novo.id)).assinaturas.at(-1)?.nome).toBe('Nova');
+  });
+
+  it('rejeita listas incompletas, repetidas, nulas ou com IDs de outro Mês e reverte a atualização', async () => {
+    const atual = await lerMes(await criarOrigem(11));
+    const anterior = await lerMes(await criarOrigem(10));
+    const [a, b] = atual.assinaturas.map(({ id }) => id);
+    for (const ids of [[a], [a, anterior.assinaturas[0].id]]) {
+      await expect(
+        reordenar('assinatura', atual.id, ids),
+      ).rejects.toMatchObject({
+        code: 'PT409',
+      });
+    }
+    for (const ids of [
+      [a, a],
+      [b, null],
+    ]) {
+      await expect(
+        reordenar('assinatura', atual.id, ids),
+      ).rejects.toMatchObject({
+        code: '22023',
+      });
+    }
+    await expect(reordenar('pessoa', atual.id, [])).rejects.toMatchObject({
+      code: '22023',
+    });
+    expect(await lerMes(atual.id)).toEqual(atual);
+    expect(await lerMes(anterior.id)).toEqual(anterior);
+  });
+
+  it('nega o Mês de outro dono e impede execução por anon', async () => {
+    const atual = await lerMes(await criarOrigem(11));
+    const ids = atual.contasFixas.map(({ id }) => id).reverse();
+    await comoUsuario(outroDono);
+    await expect(reordenar('conta_fixa', atual.id, ids)).rejects.toMatchObject({
+      code: '42501',
+    });
+    await db.exec('reset role; set role anon');
+    await expect(reordenar('conta_fixa', atual.id, ids)).rejects.toMatchObject({
+      code: '42501',
+    });
+    await comoUsuario(dono);
+    expect(await lerMes(atual.id)).toEqual(atual);
+  });
+});

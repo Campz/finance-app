@@ -14,6 +14,7 @@ import { formatarBRL } from '@/lib/dinheiro';
 import { calcularPartesContaFixa, type ContaFixa } from '@/orcamento';
 
 import type { AcertoComPessoa } from './DestaquesAcerto';
+import { ListaReordenavel } from './ListaReordenavel';
 import type { useContasFixas } from './useContasFixas';
 
 /** Check circular à direita: vazio quando não paga, menta com visto paga. */
@@ -120,12 +121,14 @@ export function ContasFixas({
   totalCentavos,
   nomesPessoas,
   acertos,
+  aoArrastar,
 }: {
   mesId: string;
   lista: ReturnType<typeof useContasFixas>;
   totalCentavos: number;
   nomesPessoas: ReadonlyMap<string, string>;
   acertos: readonly AcertoComPessoa[];
+  aoArrastar: (arrastando: boolean) => void;
 }) {
   const bloqueada =
     lista.pagamentoPendente || lista.carregando || lista.erroCarga;
@@ -175,16 +178,23 @@ export function ContasFixas({
           Nenhuma Conta Fixa neste Mês.
         </Texto>
       )}
-      {lista.contas?.map((conta) => (
-        <LinhaConta
-          key={conta.id}
-          conta={conta}
-          nomesPessoas={nomesPessoas}
-          bloqueada={bloqueada}
-          aoEditar={() => abrirFormulario(conta.id)}
-          aoAlternar={() => void lista.alternarPagamento(conta)}
+      {lista.contas && (
+        <ListaReordenavel
+          itens={lista.contas}
+          reordenacao={lista.reordenacao}
+          bloqueada={lista.carregando || lista.erroCarga}
+          aoArrastar={aoArrastar}
+          renderizar={(conta) => (
+            <LinhaConta
+              conta={conta}
+              nomesPessoas={nomesPessoas}
+              bloqueada={bloqueada}
+              aoEditar={() => abrirFormulario(conta.id)}
+              aoAlternar={() => void lista.alternarPagamento(conta)}
+            />
+          )}
         />
-      ))}
+      )}
       {lista.contas && (
         <>
           <Divisoria />

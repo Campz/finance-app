@@ -4,6 +4,8 @@ import { useCallback, useRef, useState } from 'react';
 import { atualizarContaFixa, listarContasFixas } from '@/dados/contaFixa';
 import type { ContaFixa } from '@/orcamento';
 
+import { useReordenacao } from './useReordenacao';
+
 export function useContasFixas(userId: string, mesId: string) {
   const [contas, definirContas] = useState<ContaFixa[]>();
   const [carregando, definirCarregando] = useState(true);
@@ -12,6 +14,10 @@ export function useContasFixas(userId: string, mesId: string) {
   const [pagamentoPendente, definirPagamentoPendente] = useState(false);
   const pagamentoEmCurso = useRef(false);
   const recarga = useRef<(() => void) | null>(null);
+  const reordenacao = useReordenacao('conta_fixa', mesId, contas, (alterar) =>
+    definirContas((atuais) => atuais && alterar(atuais)),
+  );
+  const { aguardar } = reordenacao;
 
   useFocusEffect(
     useCallback(() => {
@@ -20,7 +26,8 @@ export function useContasFixas(userId: string, mesId: string) {
         definirCarregando(true);
         definirErroCarga(false);
 
-        void listarContasFixas(userId, mesId)
+        void Promise.resolve(aguardar())
+          .then(() => listarContasFixas(userId, mesId))
           .then((lista) => {
             if (ativa) definirContas(lista);
           })
@@ -40,7 +47,7 @@ export function useContasFixas(userId: string, mesId: string) {
         ativa = false;
         recarga.current = null;
       };
-    }, [userId, mesId]),
+    }, [aguardar, userId, mesId]),
   );
 
   async function alternarPagamento(conta: ContaFixa) {
@@ -72,6 +79,7 @@ export function useContasFixas(userId: string, mesId: string) {
     erroCarga,
     erroPagamento,
     pagamentoPendente,
+    reordenacao,
     alternarPagamento,
     recarregar: () => recarga.current?.(),
   };

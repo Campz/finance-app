@@ -89,8 +89,8 @@ export type Database = {
       assinatura: {
         Row: LinhaAssinatura;
         Insert: Pick<LinhaAssinatura, 'mes_id' | 'nome' | 'valor_centavos'> &
-          Partial<Pick<LinhaAssinatura, 'id' | 'user_id' | 'created_at'>>;
-        Update: Partial<Omit<LinhaAssinatura, 'ordem'>>;
+          Partial<Pick<LinhaAssinatura, 'id' | 'user_id' | 'created_at' | 'ordem'>>;
+        Update: Partial<LinhaAssinatura>;
         Relationships: [
           {
             foreignKeyName: 'assinatura_user_id_mes_id_fkey';
@@ -104,8 +104,8 @@ export type Database = {
       compra_parcelada: {
         Row: LinhaCompraParcelada;
         Insert: Pick<LinhaCompraParcelada, 'mes_id' | 'nome' | 'valor_parcela_centavos' | 'parcela_atual' | 'total_parcelas'> &
-          Partial<Pick<LinhaCompraParcelada, 'id' | 'user_id' | 'created_at'>>;
-        Update: Partial<Omit<LinhaCompraParcelada, 'ordem'>>;
+          Partial<Pick<LinhaCompraParcelada, 'id' | 'user_id' | 'created_at' | 'ordem'>>;
+        Update: Partial<LinhaCompraParcelada>;
         Relationships: [
           {
             foreignKeyName: 'compra_parcelada_user_id_mes_id_fkey';
@@ -157,6 +157,10 @@ export type Database = {
       abrir_mes: {
         Args: { mes_atual_id: string };
         Returns: LinhaMes[];
+      };
+      reordenar_itens: {
+        Args: { tabela: string; mes_id: string; ids: string[] };
+        Returns: undefined;
       };
     };
     Enums: { [_ in never]: never };

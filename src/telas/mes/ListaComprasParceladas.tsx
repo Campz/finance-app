@@ -6,13 +6,16 @@ import { LinhaValor } from '@/components/LinhaValor';
 import { Texto } from '@/components/Texto';
 import { totalParcelasCentavos, type CompraParcelada } from '@/orcamento';
 
+import { ListaReordenavel, type ControleLista } from './ListaReordenavel';
+
 export function ListaComprasParceladas({
   mesId,
   parcelas,
+  ...controle
 }: {
   mesId: string;
   parcelas: readonly CompraParcelada[];
-}) {
+} & ControleLista) {
   function abrirFormulario(id?: string) {
     router.push({
       pathname: '/compra-parcelada',
@@ -41,10 +44,17 @@ export function ListaComprasParceladas({
           Nenhuma Compra Parcelada neste Mês.
         </Texto>
       )}
-      {parcelas.map(
-        ({ id, nome, valorParcelaCentavos, parcelaAtual, totalParcelas }) => (
+      <ListaReordenavel
+        itens={parcelas}
+        {...controle}
+        renderizar={({
+          id,
+          nome,
+          valorParcelaCentavos,
+          parcelaAtual,
+          totalParcelas,
+        }) => (
           <LinhaValor
-            key={id}
             rotulo={nome}
             detalhe={
               parcelaAtual === totalParcelas
@@ -59,8 +69,8 @@ export function ListaComprasParceladas({
             aoPressionar={() => abrirFormulario(id)}
             dicaAcessibilidade={`Editar ${nome}`}
           />
-        ),
-      )}
+        )}
+      />
       <Divisoria />
       <LinhaValor
         rotulo="Total"

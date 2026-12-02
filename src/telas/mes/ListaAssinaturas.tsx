@@ -6,13 +6,16 @@ import { LinhaValor } from '@/components/LinhaValor';
 import { Texto } from '@/components/Texto';
 import { totalAssinaturas, type Assinatura } from '@/orcamento';
 
+import { ListaReordenavel, type ControleLista } from './ListaReordenavel';
+
 export function ListaAssinaturas({
   mesId,
   assinaturas,
+  ...controle
 }: {
   mesId: string;
   assinaturas: readonly Assinatura[];
-}) {
+} & ControleLista) {
   function abrirFormulario(id?: string) {
     router.push({
       pathname: '/assinatura',
@@ -38,16 +41,19 @@ export function ListaAssinaturas({
           Nenhuma Assinatura neste Mês.
         </Texto>
       )}
-      {assinaturas.map(({ id, nome, valorCentavos }) => (
-        <LinhaValor
-          key={id}
-          rotulo={nome}
-          centavos={valorCentavos}
-          icone={{ nome: 'autorenew', categoria: 'assinatura' }}
-          aoPressionar={() => abrirFormulario(id)}
-          dicaAcessibilidade={`Editar ${nome}`}
-        />
-      ))}
+      <ListaReordenavel
+        itens={assinaturas}
+        {...controle}
+        renderizar={({ id, nome, valorCentavos }) => (
+          <LinhaValor
+            rotulo={nome}
+            centavos={valorCentavos}
+            icone={{ nome: 'autorenew', categoria: 'assinatura' }}
+            aoPressionar={() => abrirFormulario(id)}
+            dicaAcessibilidade={`Editar ${nome}`}
+          />
+        )}
+      />
       <Divisoria />
       <LinhaValor
         rotulo="Total"
