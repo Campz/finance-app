@@ -8,6 +8,12 @@ import { ALVO_TOQUE, espaco, raio, useCores } from '@/components/tema';
 
 import type { Reordenacao } from './useReordenacao';
 
+/**
+ * Largura que a alça ocupa à direita do conteúdo (alvo de toque + vão). A alça
+ * fica só no topo da linha; abaixo dela o conteúdo pode usar esse espaço.
+ */
+export const LARGURA_ALCA = ALVO_TOQUE + espaco.xs;
+
 type ItemDeLista = { id: string; nome: string };
 export type ControleLista = {
   reordenacao: Reordenacao;
@@ -30,7 +36,8 @@ export function ListaReordenavel<Item extends ItemDeLista>({
   renderizar,
 }: ControleLista & {
   itens: readonly Item[];
-  renderizar: (item: Item) => ReactNode;
+  /** `comAlca`: a linha tem a alça à direita (lista com mais de um item). */
+  renderizar: (item: Item, comAlca: boolean) => ReactNode;
 }) {
   const alturas = useRef(new Map<string, number>());
   const [arrasto, definirArrasto] = useState<Arrasto>();
@@ -110,7 +117,9 @@ export function ListaReordenavel<Item extends ItemDeLista>({
                 },
               ]}
             >
-              <View style={estilos.conteudo}>{renderizar(item)}</View>
+              <View style={estilos.conteudo}>
+                {renderizar(item, itens.length > 1)}
+              </View>
               {itens.length > 1 && (
                 <Alca
                   nome={item.nome}
