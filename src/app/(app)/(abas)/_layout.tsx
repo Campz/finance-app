@@ -1,26 +1,9 @@
 import { Tabs } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Icone, type NomeIcone } from '@/components/Icone';
-import { ALVO_TOQUE, fontes, raio, useCores } from '@/components/tema';
-
-function IconeAba({ nome, focada }: { nome: NomeIcone; focada: boolean }) {
-  const cores = useCores();
-  return (
-    <View
-      style={[
-        estilos.pilula,
-        focada && { backgroundColor: cores.primariaSuave },
-      ]}
-    >
-      <Icone
-        nome={nome}
-        tamanho={22}
-        cor={focada ? cores.primaria : cores.textoSecundario}
-      />
-    </View>
-  );
-}
+import { Icone } from '@/components/Icone';
+import { ALVO_TOQUE, fontes, useCores } from '@/components/tema';
 
 const abas = [
   { name: 'index', title: 'Mês', icone: 'calendar-month' },
@@ -28,21 +11,27 @@ const abas = [
   { name: 'pessoas', title: 'Pessoas', icone: 'account-multiple' },
 ] as const;
 
+/** Altura útil da barra, sem a área segura inferior. */
+const ALTURA_BARRA = 72;
+
 export default function Abas() {
   const cores = useCores();
+  const { bottom } = useSafeAreaInsets();
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: cores.texto,
+        tabBarActiveTintColor: cores.primaria,
         tabBarInactiveTintColor: cores.textoSecundario,
         tabBarLabelStyle: estilos.rotulo,
         tabBarStyle: {
           backgroundColor: cores.superficie,
           borderTopColor: cores.borda,
-          height: 72,
-          paddingTop: 8,
-          paddingBottom: 10,
+          borderTopWidth: StyleSheet.hairlineWidth,
+          // Altura fixa desliga o ajuste automático: soma a área segura.
+          height: ALTURA_BARRA + bottom,
+          paddingTop: 6,
+          paddingBottom: 6 + bottom,
         },
         tabBarItemStyle: { minHeight: ALVO_TOQUE },
         sceneStyle: { backgroundColor: cores.fundo },
@@ -56,7 +45,11 @@ export default function Abas() {
             title,
             tabBarAccessibilityLabel: title,
             tabBarIcon: ({ focused }) => (
-              <IconeAba nome={icone} focada={focused} />
+              <Icone
+                nome={icone}
+                tamanho={26}
+                cor={focused ? cores.primaria : cores.textoSecundario}
+              />
             ),
           }}
         />
@@ -66,12 +59,5 @@ export default function Abas() {
 }
 
 const estilos = StyleSheet.create({
-  pilula: {
-    width: 56,
-    height: 30,
-    borderRadius: raio.pilula,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  rotulo: { fontFamily: fontes.seminegrito, fontSize: 12, marginTop: 4 },
+  rotulo: { fontFamily: fontes.seminegrito, fontSize: 12, marginTop: 2 },
 });
