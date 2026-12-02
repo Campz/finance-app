@@ -15,7 +15,7 @@ Capturas de todas as telas no visual aprovado (fases 1 e 2). Foram feitas na web
 - **Histórico padronizado.** Cada Mês mostra o nome por extenso (o Mês Atual ganha a etiqueta "Atual" ao lado) e, abaixo, "Disponível R$ …" na mesma linha, igual em todos.
 - **Fonte Inter** (`@expo-google-fonts/inter`, pesos 400/500/600/700). Ela deixa a web e o Android iguais e tem algarismos tabulares bons para valores em coluna. Os títulos são mais pesados e têm espaçamento negativo; os sobretítulos ficam em caixa alta.
 - **Ícones `@expo/vector-icons` (MaterialCommunityIcons)**, que já estava previsto no `docs/ui.md`.
-- **Barra de abas inferior** com ícone e rótulo sempre visíveis, e uma pílula menta atrás do ícone da aba ativa. Não há botão de ação central: seria uma função nova (escolher o tipo de item a adicionar), fora do escopo.
+- **Barra de abas inferior** com fundo liso e uma linha fina no topo. Cada aba tem um ícone cheio sobre o rótulo, sempre visíveis; a ativa fica em menta e as inativas em cinza, sem pílula atrás do ícone (#23). Não há botão de ação central: seria uma função nova (escolher o tipo de item a adicionar), fora do escopo.
 - **Rodapé fixo** (Salvar, Entrar) numa superfície com cantos superiores arredondados.
 - **Raios**: campo 12, bloco 14, Cartão 20, botão em pílula. Espaçamento na mesma escala de 4 dp.
 
@@ -34,7 +34,7 @@ Capturas de todas as telas no visual aprovado (fases 1 e 2). Foram feitas na web
 | `textoSecundario`                            | `#A1A1AA`                                         | 5,6:1 (pressionado) a 7,5:1 (fundo)                               |
 | `primaria`                                   | `#34D399`                                         | 7,4:1 (pressionado) a 10,0:1 (fundo); 8,0:1 sobre `primariaSuave` |
 | `textoSobrePrimaria`                         | `#03251A`                                         | 8,5:1 sobre a primária                                            |
-| `primariaSuave`                              | `#0F2A21`                                         | fundo do destaque "A receber de" e da aba ativa                   |
+| `primariaSuave`                              | `#0F2A21`                                         | fundo do destaque "A receber de"                                  |
 | `perigo`                                     | `#F87171`                                         | 5,2:1 (pressionado) a 7,0:1; 6,2:1 sobre `perigoSuave`            |
 | `textoSobrePerigo` / `perigoSuave`           | `#2A0808` / `#2E1416`                             | 6,7:1 sobre o perigo                                              |
 | `atencao` / `atencaoSuave`                   | `#FBBF24` / `#2A2210`                             | 8,6:1 a 11,6:1                                                    |
@@ -72,3 +72,6 @@ Todo texto passa de 4,5:1 (AA) sobre o fundo em que aparece. Os ícones e a `bor
 | `22-criar-primeiro-mes.png`                   | Criar primeiro Mês com o seletor de mês                               |
 | `23-estado-carregando.png`                    | Estado carregando                                                     |
 | `24-estado-erro.png`                          | Estado de erro com Tentar de novo                                     |
+| `25-campo-focado.png`                         | Editar Aluguel com o Valor total focado: só a borda menta (#23)       |
+
+Na #23 as capturas com a barra de abas (02 a 08, 10 e 18 a 24) foram refeitas com a barra nova, nos mesmos dados e posições; fora a barra, os pixels são iguais aos da #20. A barra aparece com cada aba ativa em `02` (Mês), `08` (Histórico) e `10` (Pessoas). A `22` agora mostra o Salário focado (`autoFocus`) com a borda menta única.

@@ -128,7 +128,7 @@ Contas Fixas, Assinaturas e Compras Parceladas seguem o mesmo padrão, cada uma 
 ### Formulários de item
 
 - Rota em modal (`presentation: 'modal'`). `Tela` com `icone` do tipo (círculo de 48 px) ao lado do título "Nova Assinatura" / "Editar Netflix".
-- Campos dentro de um `Cartao`, empilhados; o primeiro tem `autoFocus`. O campo tem fundo `campo`, borda `bordaCampo` de 1 px e, em foco, borda menta de 2 px.
+- Campos dentro de um `Cartao`, empilhados; o primeiro tem `autoFocus`. O campo tem fundo `campo`, borda `bordaCampo` de 1 px e, em foco, borda menta de 2 px. Essa borda é o único indicador de foco: na web o `<input>` do `TextInput` perde o anel de foco do navegador (`outlineStyle: 'none'`, só na web, em `MolduraCampo`), que aparecia como um segundo contorno branco dentro da borda. O `onFocus` dispara também pela tecla Tab, então o foco segue visível no teclado. `outlineWidth: 0` não basta: o anel do navegador é `outline-style: auto`, que ignora a largura. Vale para todos os campos de texto (dinheiro, percentual, nome). O SeletorPessoa e o seletor de mês são botões, não campos: no teclado mostram o anel do navegador na própria caixa, uma única borda.
 - **Conta Fixa**: Nome, Valor (ou "Valor total" quando dividida), `SeletorPessoa` e, com Pessoa, "Seu percentual" + bloco "Sua parte / Parte de Gabriel" (`superficieElevada`).
 - **SeletorPessoa**: um campo que abre a lista em linha (`radiogroup`). Cada opção tem avatar (inicial colorida) ou o ícone "Sem divisão", e um visto menta na escolhida.
 - **Compra Parcelada**: Nome, Valor da Parcela, "Parcela atual" **de** "Total de Parcelas" lado a lado, e barra de progresso com "Faltam N depois desta" / "Última parcela".
@@ -156,7 +156,7 @@ Componente `Aviso`: faixa com raio 14, fundo suave do tom, borda de 1 px do tom 
 
 ## 8. Navegação
 
-- **Barra de abas inferior** (`Tabs` do expo-router), fundo `superficie`, 72 de altura. Três abas: **Mês** (`calendar-month`), **Histórico** (`history`) e **Pessoas** (`account-multiple`). O rótulo fica sempre visível (12 px, 600). A aba ativa tem o ícone menta sobre uma pílula `primariaSuave` e o rótulo em `texto`; as inativas ficam em `textoSecundario`. Sem botão de ação central.
+- **Barra de abas inferior** (`Tabs` do expo-router), fundo liso `superficie` com uma linha fina `borda` no topo (`hairlineWidth`). Altura 72 mais a área segura inferior (com altura fixa o React Navigation não soma o inset sozinho, então o `_layout` usa `useSafeAreaInsets`). Três abas: **Mês** (`calendar-month`), **Histórico** (`history`) e **Pessoas** (`account-multiple`), cada uma com ícone cheio de 26 px sobre o rótulo, sempre visível (12 px, 600). Sem pílula atrás do ícone: a aba ativa tem ícone e rótulo em `primaria` (menta); as inativas, em `textoSecundario`. Cada aba ocupa um terço da largura e cerca de 60 de altura (alvo ≥ 48). Sem botão de ação central.
 - **Histórico**: um Cartão tocável por Mês, do mais recente para o mais antigo. Cada um traz um selo "dez / 2026", "Dezembro de 2026" (com a etiqueta "Atual" no Mês Atual), "Disponível R$ …" (menta) na mesma linha em todos os Meses, uma seta e, abaixo de uma divisória, Salário, Contas Fixas, Gasto no Cartão e Investimento em duas colunas. Tocar empilha a tela do Mês.
 - **Pessoas**: um Cartão com as Pessoas (avatar com a inicial, nome e seta) e a linha "Adicionar Pessoa" (círculo menta com +); outro Cartão "Conta" com o avatar, o e-mail e `Sair`.
 - **Formulários de item** abrem como modal sobre a aba. O botão voltar do Android fecha o modal sem salvar.
@@ -166,7 +166,7 @@ Componente `Aviso`: faixa com raio 14, fundo suave do tom, borda de 1 px do tom 
 ## 9. Acessibilidade
 
 - Alvo de toque ≥ 48 dp em tudo que se toca (`Botao`, `LinhaValor` tocável, caixa "paga", abas).
-- Contraste conforme a seção 2; foco visível na web (borda de 2 px `primaria` no campo; não remover contorno sem substituto).
+- Contraste conforme a seção 2; foco visível na web (borda de 2 px `primaria` no campo, que substitui o anel do navegador, removido só no `<input>`; não remover contorno sem substituto).
 - Leitor de tela:
   - Título da tela e de Cartão com `accessibilityRole="header"` (já em `Tela`, `Cartao`, `Estado`).
   - Cada `LinhaValor` é um único elemento: "Teto do Cartão, 35% do Salário, R$ 1.222,20". Tocável → papel botão + dica "Editar …".
@@ -263,7 +263,7 @@ Capturas reais de todas as telas, a 390 px: [`docs/design/telas/`](design/telas/
 | +----------------------------------+ |
 | ( 📅 Abrir Janeiro de 2027 )          |  secundário, largo
 +--------------------------------------+
-|  [Mês]       Histórico      Pessoas  |  pílula menta na ativa
+|   Mês        Histórico      Pessoas  |  ícone sobre rótulo; ativa em menta
 +--------------------------------------+
 ```
 
